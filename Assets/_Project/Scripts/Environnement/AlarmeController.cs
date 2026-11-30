@@ -34,6 +34,8 @@ public class AlarmeController : MonoBehaviour
     [SerializeField] AudioSource sirene;
 
     [Header("Volume des cloches")]
+    [Tooltip("Volume au début de l'alerte, en fraction du volume réglé sur les AudioSource (0,5 = moitié moins fort).")]
+    [SerializeField, Range(0f, 1f)] float volumeDepart = 0.5f;
     [Tooltip("Secondes à plein volume au début de l'alerte.")]
     [SerializeField] float dureePleinVolume = 6f;
     [Tooltip("Secondes pour descendre jusqu'au volume de fond.")]
@@ -85,7 +87,7 @@ public class AlarmeController : MonoBehaviour
         ModeActuel = mode;
         bool alarme = AlarmeActive;
 
-        // Début de l'alerte (ou alarme coupée) : les cloches repartent à plein volume
+        // Début de l'alerte (ou alarme coupée) : les cloches repartent au volume de départ
         if (alarme != etaitActive) { debutAlerte = Time.time; VolumeCloches(1f); }
 
         foreach (var l in lumieresGyrophares) if (l != null) l.enabled = alarme;
@@ -129,7 +131,7 @@ public class AlarmeController : MonoBehaviour
 
         Gresiller(neons);
 
-        // Cloches : plein volume quelques secondes, puis descente douce jusqu'au bruit de fond
+        // Cloches : volume de départ quelques secondes, puis descente douce jusqu'au bruit de fond
         float t = Time.time - debutAlerte - dureePleinVolume;
         VolumeCloches(t <= 0f ? 1f : Mathf.Lerp(1f, volumeFond, t / Mathf.Max(0.1f, dureeDescente)));
     }
@@ -137,7 +139,7 @@ public class AlarmeController : MonoBehaviour
     void VolumeCloches(float facteur)
     {
         for (int i = 0; i < cloches.Length; i++)
-            if (cloches[i] != null) cloches[i].volume = volumesDeBase[i] * facteur;
+            if (cloches[i] != null) cloches[i].volume = volumesDeBase[i] * volumeDepart * facteur;
     }
 
     // Néons : grésillement aléatoire et court
