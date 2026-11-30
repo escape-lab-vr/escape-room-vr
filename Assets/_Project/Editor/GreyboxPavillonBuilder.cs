@@ -233,6 +233,7 @@ public static class GreyboxPavillonBuilder
         Point("Point_Tiroir_Comptoir", pts, new Vector3(8.25f, 0.85f, -1.45f)); // comptoir à droite de la porte A
         Point("Point_Indice_Babillard", pts, dB * (HallR - 0.2f) + Vector3.up * 1.5f);
         Point("Point_LecteurCarte_PorteA", pts, Dir(350f) * (HallR - 0.14f) + Vector3.up * 1.2f);
+        LecteurCarte("Lecteur_Carte_PorteA", hall, Dir(350f) * (HallR - 0.115f) + Vector3.up * 1.2f, Quaternion.LookRotation(Dir(350f)));
 
         // Plafond du hall (plâtre lisse) avec l'ouverture vers le 2e étage
         Ring("Plafond_Hall", plafonds, HallH + 0.025f, OculusR, HallR + 0.05f, 0.05f, Platre, false);
@@ -759,6 +760,7 @@ public static class GreyboxPavillonBuilder
         var pts = Group("Points", c, Vector3.zero);
         Point("Point_Indice_Molecule", pts, new Vector3(12f, 1.3f, -0.7f));
         Point("Point_LecteurCarte_Labo", pts, new Vector3(14.1f, 1.2f, 1.08f));
+        LecteurCarte("Lecteur_Carte_Labo", c, new Vector3(14.1f, 1.2f, 1.087f), Quaternion.LookRotation(Vector3.forward));
 
         // Faux plafond en dalles de 60 cm, gicleurs, détecteurs de fumée, grilles de ventilation
         Box("Plafond_Corridor", plafonds, new Vector3(xm, CorH + 0.025f, 0f), new Vector3(len, 0.05f, 2.4f), Dalles, collider: false);
@@ -1001,6 +1003,19 @@ public static class GreyboxPavillonBuilder
                        new[] { new Vector3(4.5f, 0f, 1.2f), new Vector3(8.5f, 0f, 7.8f) });
     }
 
+    // Lecteur de carte d'accès mural (décor) : boîtier gris, fente, voyant rouge. L'énigme de Jolin se branche sur le point voisin.
+    // rot : z local vers le mur (comme les babillards).
+    static void LecteurCarte(string name, Transform parent, Vector3 pos, Quaternion rot)
+    {
+        var g = Group(name, parent, pos);
+        g.localRotation = rot;
+        Box("Boitier", g, Vector3.zero, new Vector3(0.09f, 0.14f, 0.025f), GrisFonce, collider: false);
+        Box("Fente", g, new Vector3(0f, -0.035f, -0.0128f), new Vector3(0.06f, 0.006f, 0.002f), Noir, collider: false);
+        Box("Zone_Carte", g, new Vector3(0f, 0.015f, -0.0128f), new Vector3(0.06f, 0.05f, 0.002f), Noir, collider: false);
+        Box("Voyant", g, new Vector3(0.025f, 0.055f, -0.0135f), new Vector3(0.012f, 0.012f, 0.003f),
+            EmissiveMat("Voyant_Lecteur_Rouge", new Color(1f, 0.1f, 0.05f), 2f), collider: false);
+    }
+
     // ------------------------------------------------------------------ LABO 2 (A-113)
     // Deuxième salle : on y entre par PorteLab2 (mur est du labo 1) quand les énigmes du labo 1 sont résolues.
     // La sortie de secours (PorteSortie) est au mur sud : elle donne dehors, vers le point de rassemblement et la rue.
@@ -1036,8 +1051,19 @@ public static class GreyboxPavillonBuilder
         // ---- Sortie de secours (ZoneDoor double, s'ouvre vers le dehors). Le GameManager la trouve par son nom « PorteSortie ».
         float sx = SortieX - Labo2Origin.x;
         porteSortie = PlaceDoor("PorteSortie", "ZoneDoor_Double", lab, new Vector3(sx, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+        // Enseigne SORTIE verte et lumineuse, comme les vraies enseignes de sortie au Canada
         Sign("Sortie_Secours", lab, "SORTIE", new Vector3(sx, 2.45f, 0.12f), Quaternion.LookRotation(Vector3.back),
-             new Vector2(0.45f, 0.16f), new Color(0.9f, 0.1f, 0.08f), Mat("Enseigne_Sortie", new Color(0.92f, 0.92f, 0.90f), 0.4f));
+             new Vector2(0.45f, 0.16f), new Color(0.0f, 0.55f, 0.22f), EmissiveMat("Enseigne_Sortie_Lumineuse", new Color(0.95f, 0.98f, 0.95f), 0.9f));
+        var lumSortie = new GameObject("Lumiere_Enseigne_Sortie");
+        lumSortie.transform.SetParent(lab, false);
+        lumSortie.transform.localPosition = new Vector3(sx, 2.3f, 0.35f);
+        var ls = lumSortie.AddComponent<Light>();
+        ls.type = LightType.Point;
+        ls.color = new Color(0.3f, 1f, 0.45f);
+        ls.range = 2.5f;
+        ls.intensity = 0.8f;
+        ls.shadows = LightShadows.None;
+        ls.lightmapBakeType = LightmapBakeType.Baked;
         // Console finale (clavier + levier) juste à côté de la sortie
         Box("Console_Code_Levier", lab, new Vector3(sx + 2f, 0.55f, 0.33f), new Vector3(0.8f, 1.1f, 0.45f),
             Mat("Console", new Color(0.25f, 0.27f, 0.30f), 0.4f));
@@ -3379,6 +3405,50 @@ public static class GreyboxPavillonBuilder
         UnityEventTools.AddPersistentListener(zoneRass.OnEntree, new UnityAction(seq.Evacuation));
         EditorUtility.SetDirty(zoneRass);
 
+        // Explosion à la hotte quand le joueur entre dans le labo : éclair, bruit, verre brisé, vibration des manettes
+        var exGo = new GameObject("Explosion_Hotte");
+        exGo.transform.SetParent(sys, false);
+        exGo.transform.localPosition = LabOrigin + new Vector3(10.6f, 1.6f, 3f);
+        var exSon = Source(exGo, null, false, false, 1f, 1f, 40f);
+        var eclairGo = new GameObject("Eclair_Explosion");
+        eclairGo.transform.SetParent(exGo.transform, false);
+        var eclair = eclairGo.AddComponent<Light>();
+        eclair.type = LightType.Point;
+        eclair.color = new Color(1f, 0.75f, 0.45f);
+        eclair.range = 14f;
+        eclair.intensity = 0f;
+        eclair.shadows = LightShadows.None;
+        eclair.lightmapBakeType = LightmapBakeType.Realtime;
+        eclair.enabled = false;
+        var debris = Group("Verre_Casse", sys, LabOrigin);
+        var rndV = new System.Random(3);
+        for (int v = 0; v < 14; v++)
+        {
+            var eclat = Box($"Eclat_{v}", debris,
+                new Vector3(10.0f + (float)rndV.NextDouble() * 0.9f, 0.004f, 2.3f + (float)rndV.NextDouble() * 1.5f),
+                new Vector3(0.03f + (float)rndV.NextDouble() * 0.06f, 0.004f, 0.02f + (float)rndV.NextDouble() * 0.05f),
+                Verre, collider: false, isStatic: false, rot: Quaternion.Euler(0f, (float)rndV.NextDouble() * 180f, 0f));
+            eclat.isStatic = false;
+        }
+        Verrerie("Becher", "Becher_Renverse", debris, new Vector3(10.4f, 0.03f, 3.1f), null, false).transform.localRotation = Quaternion.Euler(0f, 30f, 90f);
+        debris.gameObject.isStatic = false;
+        var explo = exGo.AddComponent<Explosion>();
+        var soE = new SerializedObject(explo);
+        soE.FindProperty("eclair").objectReferenceValue = eclair;
+        soE.FindProperty("source").objectReferenceValue = exSon;
+        SetArray(soE, "debris", new List<Object> { debris.gameObject });
+        soE.ApplyModifiedPropertiesWithoutUndo();
+
+        // Gaz qui envahit le bâtiment (brouillard qui s'épaissit, toux et respiration du joueur)
+        var gazAmb = new GameObject("Gaz_Ambiant");
+        gazAmb.transform.SetParent(sys, false);
+        var gaz = gazAmb.AddComponent<GazAmbiant>();
+
+        UnityEventTools.AddPersistentListener(seq.OnConfinement, new UnityAction(explo.Declencher));
+        UnityEventTools.AddPersistentListener(seq.OnConfinement, new UnityAction(gaz.Demarrer));
+        UnityEventTools.AddPersistentListener(seq.OnEvacuationReussie, new UnityAction(gaz.Dissiper));
+        EditorUtility.SetDirty(seq);
+
         var soS = new SerializedObject(seq);
         soS.FindProperty("alarme").objectReferenceValue = alarme;
         soS.FindProperty("fuite").objectReferenceValue = fuite;
@@ -3401,6 +3471,7 @@ public static class GreyboxPavillonBuilder
 
         // Pour l'équipe : SequenceAmbiance.OnConfinement (départ du minuteur), SequenceAmbiance.Decontamination() (échec),
         // SequenceAmbiance.OnEvacuationReussie (le joueur est au point de rassemblement = victoire),
+        // Explosion.Declencher() et GazAmbiant.Demarrer()/Dissiper() (déjà branchés sur la séquence),
         // PorteSortie.OnOpened, AlarmeController.FinProche() / Victoire().
     }
 
@@ -3805,7 +3876,30 @@ public static class GreyboxPavillonBuilder
         go.name = name;
         go.transform.localPosition = localPos;
         go.transform.localRotation = localRot;
+        AjouterGuidage(go);
         return go.GetComponent<ZoneDoor>();
+    }
+
+    // Lumière verte au-dessus de la porte, allumée quand elle se déverrouille (+ petite vibration des manettes)
+    static void AjouterGuidage(GameObject porte)
+    {
+        if (porte.GetComponent<ZoneDoor>() == null) return;
+        var lgo = new GameObject("Lumiere_Guidage");
+        lgo.transform.SetParent(porte.transform, false);
+        lgo.transform.localPosition = new Vector3(0f, PorteH + 0.25f, 0f);
+        var l = lgo.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(0.2f, 1f, 0.35f);
+        l.range = 3.5f;
+        l.intensity = 1.6f;
+        l.shadows = LightShadows.None;
+        l.lightmapBakeType = LightmapBakeType.Realtime;
+        l.enabled = false;
+        var g = porte.GetComponent<GuidagePorte>();
+        if (g == null) g = porte.AddComponent<GuidagePorte>();
+        var so = new SerializedObject(g);
+        so.FindProperty("lumiereVerte").objectReferenceValue = l;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ------------------------------------------------------------------ ÉCLAIRAGE
@@ -3834,6 +3928,12 @@ public static class GreyboxPavillonBuilder
         RenderSettings.skybox = CielNuit();
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.09f);
+        // Brouillard actif mais invisible (densité 0) : GazAmbiant l'épaissit pendant la partie.
+        // Il doit être actif dans la scène, sinon Unity le retire des shaders du build.
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogColor = new Color(0.42f, 0.50f, 0.34f);
+        RenderSettings.fogDensity = 0f;
 
         // Éclairage extérieur (précalculé) : marquise de l'entrée, porte de secours, lampadaire du point de rassemblement
         var ext = new[] {
