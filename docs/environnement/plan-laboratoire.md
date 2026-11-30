@@ -17,10 +17,11 @@ Parcours : **hall → corridor → Labo 1 → Labo 2 → sortie de secours → p
 |---|---|---|
 | Labo 1 (A-111) | inchangé, x 12 → 24 | `Labo_A111` — énigmes de Jolin (points inchangés) |
 | Porte entre les labos | mur est du labo 1, près des fenêtres (z local 7,7) | `PorteLab2` (ZoneDoor simple, s'ouvre vers le labo 2) |
-| Labo 2 (nouveau, 10 × 9 m) | à l'est du labo 1, x 24 → 34 | `Labo_2` — îlot C, hotte 3, paillasse, babillard, déchets chimiques |
+| Labo 2 (nouveau, 10 × 9 m) | à l'est du labo 1, x 24 → 34 | `Labo_2` — labo d'analyse : îlot C, paillasse sous les fenêtres (spectro, centrifugeuse, microscope…), paillasse avec évier, hotte 3, armoires de sécurité, étagère à réactifs, bonbonne, blouses et lunettes, tableau blanc, babillard, déchets chimiques, douche, extincteur |
 | Sortie de secours | mur sud du labo 2 (x = 29) | `PorteSortie` (même nom : le GameManager la trouve toujours) |
 | Console clavier + levier | à côté de la sortie, dans le labo 2 | `Console_Code_Levier`, `Point_Clavier`, `Point_Levier` |
 | Points pour les énigmes du labo 2 | îlot, hotte, paillasse, babillard | `Point_Labo2_Ilot`, `Point_Labo2_Hotte`, `Point_Labo2_Paillasse`, `Point_Labo2_Babillard` |
+| Règles du jeu | hall d'entrée, face au point de départ | `Panneau_Regles` (texte : `docs/jeu/regles-du-jeu.md`) |
 | Dehors | palier, allée, point de rassemblement devant la sortie | `Sortie_Secours`, `Declencheur_Rassemblement` (x = 29) |
 | Pompiers et ambulance | dans la rue, juste devant la sortie | `Camion_Pompiers`, `Ambulance` |
 

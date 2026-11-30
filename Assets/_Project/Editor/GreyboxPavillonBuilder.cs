@@ -300,6 +300,23 @@ public static class GreyboxPavillonBuilder
             Sign("Autocollant", p, "POUSSEZ", new Vector3(0f, 1.25f, -0.01f), Quaternion.LookRotation(Vector3.forward),
                  new Vector2(0.3f, 0.07f), new Color(0.9f, 0.9f, 0.9f), null);
         }
+
+        // Panneau « Règles du jeu » sur pied, face au point de départ du joueur (lisible dès le début)
+        {
+            Vector3 pReg = new Vector3(-2.0f, 0f, 9.1f);
+            var reg = Group("Panneau_Regles", vest, pReg);
+            reg.localRotation = Quaternion.LookRotation(pReg - new Vector3(0f, 0f, 10.5f)); // z local : du joueur vers le panneau
+            var fondReg = Mat("Panneau_Regles_Fond", new Color(0.10f, 0.14f, 0.22f), 0.4f);
+            foreach (float px in new[] { -0.55f, 0.55f })
+                Box("Pied", reg, new Vector3(px, 0.55f, 0.02f), new Vector3(0.05f, 1.1f, 0.05f), Metal);
+            Box("Socle", reg, new Vector3(0f, 0.02f, 0.02f), new Vector3(1.3f, 0.04f, 0.35f), Metal);
+            Box("Cadre", reg, new Vector3(0f, 1.45f, 0.03f), new Vector3(1.24f, 1.5f, 0.04f), alu);
+            Box("Fond", reg, new Vector3(0f, 1.45f, 0.005f), new Vector3(1.18f, 1.44f, 0.01f), fondReg, collider: false);
+            Sign("Titre_Regles", reg, "RÈGLES DU JEU", new Vector3(0f, 2.06f, -0.002f), Quaternion.identity,
+                 new Vector2(1.05f, 0.14f), new Color(1f, 0.82f, 0.1f), null);
+            Sign("Texte_Regles", reg, ReglesDuJeu, new Vector3(0f, 1.38f, -0.002f), Quaternion.identity,
+                 new Vector2(1.08f, 1.15f), Color.white, null, TextAlignmentOptions.TopLeft, false, 0.9f);
+        }
         Box("Plafond_Entree", plafonds, new Vector3(0f, HallH + 0.025f, (zStart + VestEnd) / 2f - 0.5f),
             new Vector3(VestHalfW * 2f, 0.05f, vDepth + 1f), Platre, collider: false);
     }
@@ -1107,6 +1124,106 @@ public static class GreyboxPavillonBuilder
         DoucheUrgence(lab, new Vector3(0.45f, 0f, 1.3f));
         Extincteur("Extincteur_Labo2", lab, new Vector3(0.22f, 0f, 2.6f));
 
+        // ================= Équipement complet d'un vrai labo d'analyse =================
+        var jaune = Mat("Armoire_Jaune", new Color(0.95f, 0.80f, 0.10f), 0.4f);
+        var bleuArm = Mat("Armoire_Bleue", new Color(0.15f, 0.30f, 0.62f), 0.4f);
+        var gauche = Quaternion.LookRotation(Vector3.left);   // affiches du mur ouest (vues depuis l'est)
+        var droite = Quaternion.LookRotation(Vector3.right);  // affiches du mur est (vues depuis l'ouest)
+        var sud = Quaternion.LookRotation(Vector3.back);      // affiches du mur sud (vues depuis le nord)
+
+        // ---- Mur ouest : panneau de la douche, armoires de sécurité, blouses et lunettes près de la porte du labo 1
+        Sign("Panneau_Douche", lab, "DOUCHE D'URGENCE\n<size=80%>LAVE-YEUX</size>", new Vector3(0.115f, 2.55f, 1.3f), gauche,
+             new Vector2(0.6f, 0.25f), Color.white, Mat("Vert_Securite", new Color(0.0f, 0.55f, 0.25f), 0.4f));
+        Sign("Panneau_Extincteur", lab, "EXTINCTEUR", new Vector3(0.115f, 1.55f, 2.6f), gauche, new Vector2(0.4f, 0.1f), Color.white, Rouge);
+        var arm = Group("Armoires_Securite", lab, Vector3.zero);
+        var pj = Caisson(arm, "Armoire_Jaune", new Vector3(0.38f, 0f, 3.55f), Vector3.right, 1.0f, 0.55f, 1.8f, 2, jaune, 2,
+            (g, yb, hn) => { for (int n = 0; n < 3; n++) for (int fl = 0; fl < 4; fl++)
+                Verrerie(fl % 2 == 0 ? "FlaconAmbre" : "FlaconBlanc", $"Solvant_{n}_{fl}", g, new Vector3(-0.35f + fl * 0.2f, yb + n * hn + (n > 0 ? 0.01f : 0f), 0f), null, true); });
+        foreach (var b in pj)
+            Sign("Inflammable", b, "INFLAMMABLE\n<size=55%>TENIR LOIN DES FLAMMES</size>", new Vector3(0f, 0.45f, 0.011f),
+                 Quaternion.LookRotation(Vector3.back), new Vector2(0.4f, 0.16f), new Color(0.75f, 0.05f, 0.05f), null);
+        var pc = Caisson(arm, "Armoire_Corrosifs", new Vector3(0.38f, 0f, 4.6f), Vector3.right, 0.8f, 0.55f, 0.9f, 2, bleuArm, 1,
+            (g, yb, hn) => { for (int n = 0; n < 2; n++) for (int fl = 0; fl < 3; fl++)
+                Verrerie("FlaconBlanc", $"Acide_{n}_{fl}", g, new Vector3(-0.25f + fl * 0.22f, yb + n * hn + (n > 0 ? 0.01f : 0f), 0f), null, true); });
+        Sign("Corrosifs", pc[1], "ACIDES\n<size=70%>CORROSIFS</size>", new Vector3(0f, 0.2f, 0.011f),
+             Quaternion.LookRotation(Vector3.back), new Vector2(0.3f, 0.14f), Color.white, null);
+
+        var epi = Group("Equipement_Protection", lab, Vector3.zero);
+        Box("Patere_Rail", epi, new Vector3(0.13f, 1.75f, 5.95f), new Vector3(0.04f, 0.04f, 1.3f), Metal, collider: false);
+        var blouse = Mat("Blouse_Blanche", new Color(0.95f, 0.95f, 0.93f), 0.15f);
+        for (int b = 0; b < 3; b++)
+        {
+            Box($"Blouse_{b}", epi, new Vector3(0.2f, 1.25f, 5.55f + b * 0.4f), new Vector3(0.1f, 0.95f, 0.34f), blouse, collider: false);
+            Box($"Col_{b}", epi, new Vector3(0.2f, 1.7f, 5.55f + b * 0.4f), new Vector3(0.11f, 0.06f, 0.14f), blouse, collider: false);
+        }
+        Box("Armoire_Lunettes", epi, new Vector3(0.18f, 1.45f, 6.85f), new Vector3(0.16f, 0.45f, 0.45f), Mat("Armoire_Lunettes", new Color(0.55f, 0.75f, 0.85f), 0.5f), collider: false);
+        Box("Armoire_Lunettes_Vitre", epi, new Vector3(0.265f, 1.45f, 6.85f), new Vector3(0.01f, 0.38f, 0.38f), Verre, collider: false);
+        for (int l = 0; l < 3; l++)
+            Box($"Lunettes_{l}", epi, new Vector3(0.22f, 1.42f, 6.73f + l * 0.12f), new Vector3(0.06f, 0.04f, 0.1f), Mat("Lunettes", new Color(0.85f, 0.92f, 0.98f), 0.9f), collider: false);
+        Sign("Panneau_EPI", epi, "PORT DES LUNETTES ET DE LA BLOUSE\n<size=75%>OBLIGATOIRE EN TOUT TEMPS</size>", new Vector3(0.115f, 2.2f, 6.2f), gauche,
+             new Vector2(1.2f, 0.25f), Color.white, Mat("Bleu_Obligation", new Color(0.05f, 0.30f, 0.70f), 0.4f));
+
+        // ---- Mur sud (ouest de la sortie) : paillasse avec évier, distributeurs de papier et de savon, porte-pipettes
+        var pse = Group("Paillasse_Sud", lab, Vector3.zero);
+        RangeeCaissons(pse, "Caisson_Sud", new Vector3(1.0f, 0f, 0.45f), Vector3.right, 2.8f, Vector3.forward, 0.65f, meuble);
+        DessusAvecTrou(pse, "Dessus", new Vector3(2.4f, 0.9f, 0.47f), new Vector3(2.85f, 0.04f, 0.72f), new Vector2(2.9f, 0.5f), new Vector2(0.52f, 0.42f), dessus);
+        Evier("Evier_Labo2", pse, new Vector3(2.9f, 0.92f, 0.5f), Vector3.forward);
+        Distributeurs(pse, new Vector3(2.0f, 1.5f, 0.17f), new Vector3(3.6f, 1.25f, 0.16f));
+        PortePipettes(pse, new Vector3(1.35f, 0.92f, 0.45f));
+        Verrerie("Becher", "Becher_Evier_Labo2", pse, new Vector3(2.35f, 0.92f, 0.5f), null, true);
+        Verrerie("Pissette", "Pissette_Labo2", pse, new Vector3(3.45f, 0.92f, 0.65f), null, true);
+
+        // ---- Mur sud (est de la sortie) : tableau blanc, chariot, poubelle à pédale
+        var tb = Group("Tableau_Blanc", lab, new Vector3(8.75f, 1.6f, 0.12f));
+        Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(2.08f, 1.08f, 0.02f), alu, collider: false);
+        Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(2f, 1f, 0.01f), Blanc, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu, collider: false);
+        Sign("Notes_Analyse", tb, NotesLabo2, new Vector3(0f, 0.02f, 0.02f), sud, new Vector2(1.85f, 0.9f),
+             new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.TopLeft, false, 0.6f);
+        Box("Chariot", lab, new Vector3(8.6f, 0.45f, 0.45f), new Vector3(0.8f, 0.9f, 0.5f), Metal);
+        Verrerie("FlaconBlanc", "Flacon_Chariot", lab, new Vector3(8.4f, 0.9f, 0.45f), null, true);
+        Verrerie("Erlenmeyer", "Erlenmeyer_Chariot", lab, new Vector3(8.75f, 0.9f, 0.5f), null, true);
+        PoubellePedale(lab, new Vector3(7.85f, 0f, 0.3f));
+
+        // ---- Mur est : étagère à réactifs, bonbonne de gaz, horloge, affiche SIMDUT
+        var et = Group("Etagere_Reactifs", lab, new Vector3(W - 0.3f, 0f, 1.05f));
+        et.localRotation = Quaternion.Euler(0f, 180f, 0f); // dos contre le mur est
+        Box("Cote_N", et, new Vector3(0f, 1.0f, 0.68f), new Vector3(0.4f, 2.0f, 0.04f), meuble);
+        Box("Cote_S", et, new Vector3(0f, 1.0f, -0.68f), new Vector3(0.4f, 2.0f, 0.04f), meuble);
+        Box("Fond", et, new Vector3(-0.18f, 1.0f, 0f), new Vector3(0.04f, 2.0f, 1.4f), meuble);
+        var ambre = GlassMat("Verre_Ambre", new Color(0.45f, 0.22f, 0.05f), 0.8f);
+        Color[] teintes = { new Color(0.6f, 0.35f, 0.1f), new Color(0.2f, 0.45f, 0.9f), new Color(0.85f, 0.92f, 0.95f), new Color(0.95f, 0.85f, 0.2f), new Color(0.6f, 0.35f, 0.1f) };
+        for (int sh = 0; sh < 5; sh++)
+        {
+            Box($"Tablette_{sh}", et, new Vector3(0f, 0.1f + sh * 0.45f, 0f), new Vector3(0.4f, 0.03f, 1.36f), meuble);
+            if (sh > 0) Box($"Rebord_{sh}", et, new Vector3(0.19f, 0.15f + sh * 0.45f, 0f), new Vector3(0.01f, 0.06f, 1.36f), alu, collider: false);
+            for (int k = 0; k < 6; k++)
+                Flacon($"Reactif_{sh}_{k}", et, new Vector3(0.02f, 0.115f + sh * 0.45f, -0.55f + k * 0.22f), 0.22f, 0.09f, ambre,
+                       Liquide($"Reactif_{sh}", teintes[sh]), true);
+        }
+        Sign("Etiquette_Etagere", et, "RÉACTIFS\n<size=70%>ANALYSE</size>", new Vector3(0.21f, 2.12f, 0f), Quaternion.LookRotation(Vector3.left),
+             new Vector2(0.5f, 0.14f), Color.black, Jaune);
+        var bon = Group("Bonbonne_Argon", lab, new Vector3(W - 0.3f, 0f, 2.15f));
+        Disc("Corps", bon, new Vector3(0f, 0.7f, 0f), 0.23f, 1.4f, Mat("Bonbonne_Grise", new Color(0.45f, 0.47f, 0.5f), 0.5f), true);
+        Disc("Ogive", bon, new Vector3(0f, 1.45f, 0f), 0.16f, 0.12f, Mat("Bonbonne_Grise", new Color(0.45f, 0.47f, 0.5f), 0.5f), false);
+        Disc("Detendeur", bon, new Vector3(0f, 1.56f, 0f), 0.07f, 0.1f, Metal, false);
+        Box("Chaine", bon, new Vector3(0f, 1.1f, 0f), new Vector3(0.26f, 0.03f, 0.26f), Metal, collider: false);
+        Sign("Etiquette_Argon", bon, "Ar", new Vector3(-0.118f, 0.9f, 0f), droite, new Vector2(0.12f, 0.1f), Color.white, null);
+        var horloge2 = Disc("Horloge_Labo2", lab, new Vector3(W - 0.12f, 2.5f, 5.4f), 0.35f, 0.03f, Blanc, false);
+        horloge2.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        Box("Affiche_SIMDUT", lab, new Vector3(W - 0.115f, 1.8f, 7.3f), new Vector3(0.01f, 0.6f, 0.45f), TexMat("Affiche_SIMDUT", 0.45f, 0.6f), collider: false);
+
+        // ---- Verrerie et petits appareils en plus (îlot et paillasse sous les fenêtres)
+        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC_2", lab, new Vector3(3.6f, 0.92f, 4.95f), Liquide("Bleu", new Color(0.2f, 0.45f, 0.9f)), true);
+        Verrerie("FlaconAmbre", "Flacon_IlotC_1", lab, new Vector3(5.2f, 0.92f, 4.95f), null, true);
+        Verrerie("FlaconBlanc", "Flacon_IlotC_2", lab, new Vector3(5.4f, 0.92f, 4.95f), null, true);
+        Verrerie("Eprouvette", "Eprouvette_IlotC", lab, new Vector3(6.9f, 0.92f, 4.3f), Liquide("Vert", new Color(0.3f, 0.8f, 0.35f)), true);
+        PortePipettes(lab, new Vector3(4.4f, 0.92f, 4.3f));
+        Dessiccateur(pn, new Vector3(9.35f, 0.92f, 8.6f));
+        for (int fl = 0; fl < 3; fl++)
+            Verrerie(fl == 1 ? "FlaconBlanc" : "FlaconAmbre", $"Flacon_Paillasse_Labo2_{fl}", pn, new Vector3(6.0f + fl * 0.15f, 0.92f, 8.7f), null, true);
+        RackTubes(pn, "Portoir_Tubes_Paillasse_Labo2", new Vector3(7.6f, 0.92f, 8.55f));
+
         var tab = Group("Tabourets", lab, Vector3.zero);
         Vector3[] tabs = { new Vector3(2.05f, 0f, 4.2f), new Vector3(2.05f, 0f, 5.0f), new Vector3(7.95f, 0f, 4.2f), new Vector3(7.95f, 0f, 5.0f) };
         for (int ti = 0; ti < tabs.Length; ti++) Tabouret($"Tabouret_{ti}", tab, tabs[ti]);
@@ -1126,6 +1243,30 @@ public static class GreyboxPavillonBuilder
         CeilingDetails(lab, LabH, new[] { 2f, 5f, 8f }, new[] { 4.5f },
                        new[] { new Vector3(3f, 0f, 1.5f), new Vector3(7f, 0f, 7.5f) });
     }
+
+    // Texte du panneau « Règles du jeu » (hall d'entrée). À ajuster avec Jolin et Sarata si les énigmes changent.
+    const string ReglesDuJeu =
+        "<b>MISSION :</b> une expérience a mal tourné. Un gaz toxique envahit le pavillon. " +
+        "Sors du bâtiment avant la fin du temps !\n\n" +
+        "<b>1. Hall (1 min)</b> : trouve comment ouvrir la <b>porte A</b>.\n" +
+        "<b>2. Labo 1</b> : résous les énigmes pour ouvrir la porte du <b>Labo 2</b>.\n" +
+        "<b>3. Labo 2</b> : dernière énigme, puis <b>code + levier</b> pour ouvrir la <b>sortie de secours</b>.\n" +
+        "<b>4. Dehors</b> : rejoins le <b>point de rassemblement</b> = <color=#4CE07A><b>VICTOIRE</b></color>\n\n" +
+        "Le gaz s'épaissit avec le temps. Temps écoulé = <color=#FF5A4A><b>GAME OVER</b></color>.\n" +
+        "Une <color=#4CE07A>lumière verte</color> s'allume au-dessus de chaque porte qui s'ouvre.\n\n" +
+        "<b>COMMANDES</b>\n" +
+        "Joystick : se déplacer, tourner, se téléporter\n" +
+        "Bouton de prise (grip) : attraper · Gâchette : utiliser\n" +
+        "Bouton A : sauter";
+
+    const string NotesLabo2 =
+        "<b>Analyse par spectrophotométrie</b>\n" +
+        "Loi de Beer-Lambert :  A = ε · l · c\n\n" +
+        "• Préparer 5 étalons (0,1 à 0,5 mol/L)\n" +
+        "• Mesurer A à 525 nm, cuve de 1 cm\n" +
+        "• Tracer la droite d'étalonnage\n" +
+        "• Rincer la cuve à l'eau distillée\n\n" +
+        "<color=#B01818>Gants et lunettes obligatoires</color>";
 
     const string NotesTableau =
         "<b>TP 4 — Synthèse de l'aspirine</b>\n" +
