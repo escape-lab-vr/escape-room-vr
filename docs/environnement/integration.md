@@ -132,6 +132,13 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Vibrations | `HaptiqueManettes.cs` | `HaptiqueManettes.Vibrer(amplitude, durée)` : utilisable par toute l'équipe (ex. : Jolin quand une énigme est réussie) |
 | Sons | `SonsSynthetiques.cs` | L'explosion, le verre, la toux et la respiration sont fabriqués par le code : aucun fichier audio à ajouter |
 | Enseigne SORTIE | builder | Verte et lumineuse |
+| Blouses et lunettes | `EquipementPortable.cs` + `SuspenduJusquAPrise.cs` | On les prend et on les approche de sa tête pour les mettre ; `EquipementPortable.BlousePortee` / `LunettesPortees` disponibles (ex. : bonus de sécurité) |
+| Distributeurs de papier et de savon | `DistributeurAuto.cs` + `MainsJoueur.cs` | On passe la main dessous : une feuille sort (attrapable) ou une dose de savon tombe |
+| Tableau blanc | `FeutreTableau.cs` | Les feutres écrivent vraiment, la brosse efface |
+| Chariot | builder | On le tient par la poignée et on le pousse ; il reste au sol |
+| Étagère à réactifs du labo 2 | builder | Les flacons s'attrapent et se versent |
+| Bonbonne d'argon du labo 2 | builder (`AppareilLabo`) | On tourne la vanne : le gaz siffle |
+| Horloge du labo 2 | `HorlogeMurale.cs` | Donne la vraie heure, avec trotteuse et tic-tac |
 | Lecteurs de carte | builder | Boîtiers visibles à la porte A (`Lecteur_Carte_PorteA`) et à la porte du labo (`Lecteur_Carte_Labo`) |
 
 Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.

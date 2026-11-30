@@ -891,29 +891,22 @@ public static class GreyboxPavillonBuilder
         Box("Patere_Rail", ps, new Vector3(3.05f, 1.75f, 0.13f), new Vector3(1.6f, 0.04f, 0.04f), Metal, collider: false);
         var blouse = Mat("Blouse_Blanche", new Color(0.95f, 0.95f, 0.93f), 0.15f);
         for (int b = 0; b < 4; b++)
-        {
-            Box($"Blouse_{b}", ps, new Vector3(2.5f + b * 0.37f, 1.25f, 0.2f), new Vector3(0.34f, 0.95f, 0.1f), blouse, collider: false);
-            Box($"Col_{b}", ps, new Vector3(2.5f + b * 0.37f, 1.7f, 0.2f), new Vector3(0.14f, 0.06f, 0.11f), blouse, collider: false);
-        }
+            Blouse($"Blouse_{b}", ps, new Vector3(2.5f + b * 0.37f, 1.25f, 0.2f), false, blouse);
         Box("Armoire_Lunettes", ps, new Vector3(4.15f, 1.45f, 0.18f), new Vector3(0.45f, 0.45f, 0.16f), Mat("Armoire_Lunettes", new Color(0.55f, 0.75f, 0.85f), 0.5f), collider: false);
         Box("Armoire_Lunettes_Vitre", ps, new Vector3(4.15f, 1.45f, 0.265f), new Vector3(0.38f, 0.38f, 0.01f), Verre, collider: false);
         for (int l = 0; l < 3; l++)
-            Box($"Lunettes_{l}", ps, new Vector3(4.03f + l * 0.12f, 1.42f, 0.22f), new Vector3(0.1f, 0.04f, 0.06f), Mat("Lunettes", new Color(0.85f, 0.92f, 0.98f), 0.9f), collider: false);
+            LunettesSecurite($"Lunettes_{l}", ps, new Vector3(4.03f + l * 0.12f, 1.42f, 0.22f), false);
         Sign("Panneau_EPI", ps, "PORT DES LUNETTES ET DE LA BLOUSE\n<size=75%>OBLIGATOIRE EN TOUT TEMPS</size>", new Vector3(3.2f, 2.15f, 0.12f),
              Quaternion.LookRotation(Vector3.back), new Vector2(1.2f, 0.25f), Color.white, Mat("Bleu_Obligation", new Color(0.05f, 0.30f, 0.70f), 0.4f));
-        Box("Chariot", ps, new Vector3(4.9f, 0.45f, 0.45f), new Vector3(0.8f, 0.9f, 0.5f), Metal);
+        Chariot(ps, new Vector3(4.9f, 0f, 0.45f));
         PoubellePedale(ps, new Vector3(9.15f, 0f, 0.3f)); // contre le mur, à côté de l'évier
 
         // Tableau blanc avec des notes de TP (le tiers gauche du tableau reste libre pour l'indice de l'équipe)
         var tb = Group("Tableau_Blanc", lab, new Vector3(7f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(3.08f, 1.28f, 0.02f), alu, collider: false);
-        Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(3f, 1.2f, 0.01f), Blanc, collider: false);
+        var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(3f, 1.2f, 0.01f), Blanc, collider: false);
         Box("Rebord_Feutres", tb, new Vector3(0f, -0.64f, 0.05f), new Vector3(2.6f, 0.03f, 0.08f), alu, collider: false);
-        string[] feutres = { "Feutre_Noir", "Feutre_Bleu", "Feutre_Rouge" };
-        Color[] fc = { new Color(0.05f, 0.05f, 0.05f), new Color(0.1f, 0.2f, 0.7f), new Color(0.75f, 0.1f, 0.1f) };
-        for (int k = 0; k < 3; k++)
-            Box(feutres[k], tb, new Vector3(-0.6f + k * 0.12f, -0.61f, 0.05f), new Vector3(0.11f, 0.02f, 0.02f), Mat(feutres[k], fc[k], 0.4f), collider: false);
-        Box("Brosse", tb, new Vector3(0.5f, -0.6f, 0.05f), new Vector3(0.14f, 0.04f, 0.05f), Noir, collider: false);
+        OutilsTableau(tb, surfaceTableau, -0.61f, -0.6f, 0.5f); // feutres qui écrivent et brosse qui efface
         var face = Quaternion.LookRotation(Vector3.back);
         Sign("Notes_TP", tb, NotesTableau, new Vector3(0.45f, 0.02f, 0.02f), face, new Vector2(1.95f, 1.1f),
              new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.TopLeft, false, 0.6f);
@@ -1152,14 +1145,11 @@ public static class GreyboxPavillonBuilder
         Box("Patere_Rail", epi, new Vector3(0.13f, 1.75f, 5.95f), new Vector3(0.04f, 0.04f, 1.3f), Metal, collider: false);
         var blouse = Mat("Blouse_Blanche", new Color(0.95f, 0.95f, 0.93f), 0.15f);
         for (int b = 0; b < 3; b++)
-        {
-            Box($"Blouse_{b}", epi, new Vector3(0.2f, 1.25f, 5.55f + b * 0.4f), new Vector3(0.1f, 0.95f, 0.34f), blouse, collider: false);
-            Box($"Col_{b}", epi, new Vector3(0.2f, 1.7f, 5.55f + b * 0.4f), new Vector3(0.11f, 0.06f, 0.14f), blouse, collider: false);
-        }
+            Blouse($"Blouse_{b}", epi, new Vector3(0.2f, 1.25f, 5.55f + b * 0.4f), true, blouse);
         Box("Armoire_Lunettes", epi, new Vector3(0.18f, 1.45f, 6.85f), new Vector3(0.16f, 0.45f, 0.45f), Mat("Armoire_Lunettes", new Color(0.55f, 0.75f, 0.85f), 0.5f), collider: false);
         Box("Armoire_Lunettes_Vitre", epi, new Vector3(0.265f, 1.45f, 6.85f), new Vector3(0.01f, 0.38f, 0.38f), Verre, collider: false);
         for (int l = 0; l < 3; l++)
-            Box($"Lunettes_{l}", epi, new Vector3(0.22f, 1.42f, 6.73f + l * 0.12f), new Vector3(0.06f, 0.04f, 0.1f), Mat("Lunettes", new Color(0.85f, 0.92f, 0.98f), 0.9f), collider: false);
+            LunettesSecurite($"Lunettes_{l}", epi, new Vector3(0.22f, 1.42f, 6.73f + l * 0.12f), true);
         Sign("Panneau_EPI", epi, "PORT DES LUNETTES ET DE LA BLOUSE\n<size=75%>OBLIGATOIRE EN TOUT TEMPS</size>", new Vector3(0.115f, 2.2f, 6.2f), gauche,
              new Vector2(1.2f, 0.25f), Color.white, Mat("Bleu_Obligation", new Color(0.05f, 0.30f, 0.70f), 0.4f));
 
@@ -1176,13 +1166,14 @@ public static class GreyboxPavillonBuilder
         // ---- Mur sud (est de la sortie) : tableau blanc, chariot, poubelle à pédale
         var tb = Group("Tableau_Blanc", lab, new Vector3(8.75f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(2.08f, 1.08f, 0.02f), alu, collider: false);
-        Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(2f, 1f, 0.01f), Blanc, collider: false);
+        var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(2f, 1f, 0.01f), Blanc, collider: false);
         Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu, collider: false);
+        OutilsTableau(tb, surfaceTableau, -0.51f, -0.5f, 0.4f);
         Sign("Notes_Analyse", tb, NotesLabo2, new Vector3(0f, 0.02f, 0.02f), sud, new Vector2(1.85f, 0.9f),
              new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.TopLeft, false, 0.6f);
-        Box("Chariot", lab, new Vector3(8.6f, 0.45f, 0.45f), new Vector3(0.8f, 0.9f, 0.5f), Metal);
-        Verrerie("FlaconBlanc", "Flacon_Chariot", lab, new Vector3(8.4f, 0.9f, 0.45f), null, true);
-        Verrerie("Erlenmeyer", "Erlenmeyer_Chariot", lab, new Vector3(8.75f, 0.9f, 0.5f), null, true);
+        Chariot(lab, new Vector3(8.6f, 0f, 0.45f));
+        Verrerie("FlaconBlanc", "Flacon_Chariot", lab, new Vector3(8.4f, 0.95f, 0.45f), null, true);
+        Verrerie("Erlenmeyer", "Erlenmeyer_Chariot", lab, new Vector3(8.75f, 0.95f, 0.5f), null, true);
         PoubellePedale(lab, new Vector3(7.85f, 0f, 0.3f));
 
         // ---- Mur est : étagère à réactifs, bonbonne de gaz, horloge, affiche SIMDUT
@@ -1191,26 +1182,50 @@ public static class GreyboxPavillonBuilder
         Box("Cote_N", et, new Vector3(0f, 1.0f, 0.68f), new Vector3(0.4f, 2.0f, 0.04f), meuble);
         Box("Cote_S", et, new Vector3(0f, 1.0f, -0.68f), new Vector3(0.4f, 2.0f, 0.04f), meuble);
         Box("Fond", et, new Vector3(-0.18f, 1.0f, 0f), new Vector3(0.04f, 2.0f, 1.4f), meuble);
-        var ambre = GlassMat("Verre_Ambre", new Color(0.45f, 0.22f, 0.05f), 0.8f);
         Color[] teintes = { new Color(0.6f, 0.35f, 0.1f), new Color(0.2f, 0.45f, 0.9f), new Color(0.85f, 0.92f, 0.95f), new Color(0.95f, 0.85f, 0.2f), new Color(0.6f, 0.35f, 0.1f) };
         for (int sh = 0; sh < 5; sh++)
         {
             Box($"Tablette_{sh}", et, new Vector3(0f, 0.1f + sh * 0.45f, 0f), new Vector3(0.4f, 0.03f, 1.36f), meuble);
             if (sh > 0) Box($"Rebord_{sh}", et, new Vector3(0.19f, 0.15f + sh * 0.45f, 0f), new Vector3(0.01f, 0.06f, 1.36f), alu, collider: false);
-            for (int k = 0; k < 6; k++)
-                Flacon($"Reactif_{sh}_{k}", et, new Vector3(0.02f, 0.115f + sh * 0.45f, -0.55f + k * 0.22f), 0.22f, 0.09f, ambre,
-                       Liquide($"Reactif_{sh}", teintes[sh]), true);
+            for (int k = 0; k < 5; k++) // vrais flacons : on peut les prendre et verser leur contenu
+                Verrerie(sh % 2 == 0 ? "FlaconAmbre" : "FlaconBlanc", $"Reactif_{sh}_{k}", et,
+                         new Vector3(0.02f, 0.115f + sh * 0.45f, -0.5f + k * 0.25f), Liquide($"Reactif_{sh}", teintes[sh]), true);
         }
         Sign("Etiquette_Etagere", et, "RÉACTIFS\n<size=70%>ANALYSE</size>", new Vector3(0.21f, 2.12f, 0f), Quaternion.LookRotation(Vector3.left),
              new Vector2(0.5f, 0.14f), Color.black, Jaune);
         var bon = Group("Bonbonne_Argon", lab, new Vector3(W - 0.3f, 0f, 2.15f));
         Disc("Corps", bon, new Vector3(0f, 0.7f, 0f), 0.23f, 1.4f, Mat("Bonbonne_Grise", new Color(0.45f, 0.47f, 0.5f), 0.5f), true);
         Disc("Ogive", bon, new Vector3(0f, 1.45f, 0f), 0.16f, 0.12f, Mat("Bonbonne_Grise", new Color(0.45f, 0.47f, 0.5f), 0.5f), false);
-        Disc("Detendeur", bon, new Vector3(0f, 1.56f, 0f), 0.07f, 0.1f, Metal, false);
+        var detendeur = Disc("Detendeur", bon, new Vector3(0f, 1.56f, 0f), 0.07f, 0.1f, Metal, false);
+        var soDet = Commande(detendeur, detendeur.transform, new Vector3(0f, 90f, 0f)); // on tourne la vanne : le gaz siffle
+        soDet.FindProperty("son").objectReferenceValue = Source(bon.gameObject, Clip("Gaz_Sifflement"), true, false, 0.08f, 1f, 3f);
+        soDet.ApplyModifiedPropertiesWithoutUndo();
         Box("Chaine", bon, new Vector3(0f, 1.1f, 0f), new Vector3(0.26f, 0.03f, 0.26f), Metal, collider: false);
         Sign("Etiquette_Argon", bon, "Ar", new Vector3(-0.118f, 0.9f, 0f), droite, new Vector2(0.12f, 0.1f), Color.white, null);
         var horloge2 = Disc("Horloge_Labo2", lab, new Vector3(W - 0.12f, 2.5f, 5.4f), 0.35f, 0.03f, Blanc, false);
         horloge2.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        // Mécanisme : graduations et aiguilles qui donnent la vraie heure, tic-tac
+        var hz = Group("Horloge_Mecanisme", lab, new Vector3(W - 0.14f, 2.5f, 5.4f));
+        hz.localRotation = Quaternion.LookRotation(Vector3.right); // z local vers le mur, x local = droite du joueur
+        for (int gr = 0; gr < 12; gr++)
+        {
+            float a = gr * 30f * Mathf.Deg2Rad;
+            Box($"Graduation_{gr}", hz, new Vector3(Mathf.Sin(a) * 0.29f, Mathf.Cos(a) * 0.29f, 0f),
+                new Vector3(0.015f, gr % 3 == 0 ? 0.06f : 0.035f, 0.004f), Noir, collider: false, rot: Quaternion.Euler(0f, 0f, -gr * 30f));
+        }
+        var aigH = Group("Aiguille_Heures", hz, new Vector3(0f, 0f, -0.006f));
+        Box("Tige", aigH, new Vector3(0f, 0.08f, 0f), new Vector3(0.02f, 0.16f, 0.004f), Noir, collider: false, isStatic: false);
+        var aigM = Group("Aiguille_Minutes", hz, new Vector3(0f, 0f, -0.01f));
+        Box("Tige", aigM, new Vector3(0f, 0.12f, 0f), new Vector3(0.012f, 0.24f, 0.004f), Noir, collider: false, isStatic: false);
+        var aigS = Group("Aiguille_Secondes", hz, new Vector3(0f, 0f, -0.014f));
+        Box("Tige", aigS, new Vector3(0f, 0.12f, 0f), new Vector3(0.005f, 0.27f, 0.003f), Rouge, collider: false, isStatic: false);
+        var horlogeVraie = hz.gameObject.AddComponent<HorlogeMurale>();
+        var soH = new SerializedObject(horlogeVraie);
+        soH.FindProperty("aiguilleHeures").objectReferenceValue = aigH;
+        soH.FindProperty("aiguilleMinutes").objectReferenceValue = aigM;
+        soH.FindProperty("aiguilleSecondes").objectReferenceValue = aigS;
+        soH.ApplyModifiedPropertiesWithoutUndo();
+        Source(hz.gameObject, Clip("Horloge_Tic"), true, true, 0.2f, 1f, 4f);
         Box("Affiche_SIMDUT", lab, new Vector3(W - 0.115f, 1.8f, 7.3f), new Vector3(0.01f, 0.6f, 0.45f), TexMat("Affiche_SIMDUT", 0.45f, 0.6f), collider: false);
 
         // ---- Verrerie et petits appareils en plus (îlot et paillasse sous les fenêtres)
@@ -2265,6 +2280,111 @@ public static class GreyboxPavillonBuilder
         Box("Savon", g, posSavon, new Vector3(0.12f, 0.2f, 0.1f), Blanc, collider: false);
         Box("Savon_Fenetre", g, posSavon + new Vector3(0f, 0.02f, 0.052f), new Vector3(0.06f, 0.08f, 0.002f), Liquide("Savon", new Color(0.55f, 0.85f, 0.6f)), collider: false);
         Box("Savon_Poussoir", g, posSavon + new Vector3(0f, -0.08f, 0.055f), new Vector3(0.06f, 0.03f, 0.02f), Noir, collider: false);
+
+        // Papier : on passe la main sous le distributeur, une feuille sort (attrapable, à jeter à la poubelle)
+        var essuie = g.Find("Essuie_Mains").gameObject;
+        var sortiePapier = Group("Sortie_Papier", g, posPapier + new Vector3(0f, -0.27f, 0.1f));
+        var feuille = Box("Feuille_Modele", g, posPapier + new Vector3(0f, -0.27f, 0.1f), new Vector3(0.2f, 0.004f, 0.24f),
+                          Mat("Papier_Brun", new Color(0.78f, 0.68f, 0.52f), 0.2f), collider: false, isStatic: false);
+        Attrapable(feuille, Vector3.zero, Vector3.one, 0.01f);
+        var dp = essuie.AddComponent<DistributeurAuto>();
+        var soP = new SerializedObject(dp);
+        soP.FindProperty("type").enumValueIndex = 0;
+        soP.FindProperty("zone").objectReferenceValue = sortiePapier;
+        soP.FindProperty("sortie").objectReferenceValue = sortiePapier;
+        soP.FindProperty("modeleFeuille").objectReferenceValue = feuille;
+        soP.FindProperty("source").objectReferenceValue = Source(essuie, null, false, false, 0.7f, 1f, 6f);
+        soP.ApplyModifiedPropertiesWithoutUndo();
+
+        // Savon : on passe la main sous le distributeur, une dose tombe
+        var savon = g.Find("Savon").gameObject;
+        var zoneSavon = Group("Zone_Savon", g, posSavon + new Vector3(0f, -0.17f, 0.08f));
+        var goutte = Box("Goutte_Savon", g, posSavon + new Vector3(0f, -0.14f, 0.06f), new Vector3(0.015f, 0.025f, 0.015f),
+                         Liquide("Savon", new Color(0.55f, 0.85f, 0.6f)), collider: false, isStatic: false);
+        var ds = savon.AddComponent<DistributeurAuto>();
+        var soD = new SerializedObject(ds);
+        soD.FindProperty("type").enumValueIndex = 1;
+        soD.FindProperty("zone").objectReferenceValue = zoneSavon;
+        soD.FindProperty("goutte").objectReferenceValue = goutte;
+        soD.FindProperty("source").objectReferenceValue = Source(savon, null, false, false, 0.6f, 1f, 5f);
+        soD.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Blouse de labo accrochée : on la prend et on l'approche de sa tête pour la mettre
+    static void Blouse(string name, Transform parent, Vector3 pos, bool murOuest, Material tissu)
+    {
+        var g = Group(name, parent, pos);
+        if (murOuest) g.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        Box("Corps", g, Vector3.zero, new Vector3(0.34f, 0.95f, 0.1f), tissu, collider: false, isStatic: false);
+        Box("Col", g, new Vector3(0f, 0.45f, 0f), new Vector3(0.14f, 0.06f, 0.11f), tissu, collider: false, isStatic: false);
+        Attrapable(g.gameObject, Vector3.zero, new Vector3(0.34f, 0.95f, 0.1f), 0.6f);
+        g.gameObject.AddComponent<SuspenduJusquAPrise>();
+        var so = new SerializedObject(g.gameObject.AddComponent<EquipementPortable>());
+        so.FindProperty("type").enumValueIndex = 0;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Lunettes de sécurité : on les prend et on les approche de ses yeux pour les mettre
+    static void LunettesSecurite(string name, Transform parent, Vector3 pos, bool murOuest)
+    {
+        var g = Group(name, parent, pos);
+        if (murOuest) g.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        Box("Monture", g, Vector3.zero, new Vector3(0.1f, 0.04f, 0.06f), Mat("Lunettes", new Color(0.85f, 0.92f, 0.98f), 0.9f), collider: false, isStatic: false);
+        Attrapable(g.gameObject, Vector3.zero, new Vector3(0.1f, 0.04f, 0.06f), 0.05f);
+        g.gameObject.AddComponent<SuspenduJusquAPrise>();
+        var so = new SerializedObject(g.gameObject.AddComponent<EquipementPortable>());
+        so.FindProperty("type").enumValueIndex = 1;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Chariot de labo à roulettes : on le tient par la poignée et on le pousse (il reste au sol)
+    static void Chariot(Transform parent, Vector3 basePos)
+    {
+        var g = Group("Chariot", parent, basePos);
+        foreach (float sx in new[] { -0.37f, 0.37f })
+            foreach (float sz in new[] { -0.22f, 0.22f })
+            {
+                Box("Montant", g, new Vector3(sx, 0.47f, sz), new Vector3(0.03f, 0.86f, 0.03f), Metal, collider: false, isStatic: false);
+                var roue = Disc("Roue", g, new Vector3(sx, 0.04f, sz), 0.08f, 0.03f, Noir, false);
+                roue.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+        Box("Plateau_Haut", g, new Vector3(0f, 0.9f, 0f), new Vector3(0.8f, 0.03f, 0.5f), Metal, collider: false, isStatic: false);
+        Box("Plateau_Bas", g, new Vector3(0f, 0.22f, 0f), new Vector3(0.8f, 0.03f, 0.5f), Metal, collider: false, isStatic: false);
+        Box("Poignee", g, new Vector3(-0.45f, 0.95f, 0f), new Vector3(0.03f, 0.03f, 0.42f), GrisFonce, collider: false, isStatic: false);
+        Attrapable(g.gameObject, new Vector3(0f, 0.47f, 0f), new Vector3(0.86f, 0.94f, 0.52f), 15f);
+        var rb = g.GetComponent<Rigidbody>();
+        rb.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+    }
+
+    // Feutres qui écrivent vraiment sur le tableau blanc, et brosse qui efface
+    static void OutilsTableau(Transform tb, GameObject surface, float yRebord, float xDepart, float xBrosse)
+    {
+        string[] noms = { "Feutre_Noir", "Feutre_Bleu", "Feutre_Rouge" };
+        Color[] couleurs = { new Color(0.05f, 0.05f, 0.05f), new Color(0.1f, 0.2f, 0.7f), new Color(0.75f, 0.1f, 0.1f) };
+        for (int k = 0; k < 3; k++)
+        {
+            var encre = Mat(noms[k], couleurs[k], 0.4f);
+            var f = Group(noms[k], tb, new Vector3(xDepart + k * 0.12f, yRebord, 0.05f));
+            Box("Corps", f, Vector3.zero, new Vector3(0.11f, 0.02f, 0.02f), encre, collider: false, isStatic: false);
+            Box("Capuchon", f, new Vector3(-0.045f, 0f, 0f), new Vector3(0.025f, 0.022f, 0.022f), Noir, collider: false, isStatic: false);
+            var pointe = Group("Pointe", f, new Vector3(0.058f, 0f, 0f));
+            Attrapable(f.gameObject, Vector3.zero, new Vector3(0.11f, 0.02f, 0.02f), 0.02f);
+            f.gameObject.AddComponent<SuspenduJusquAPrise>();
+            var so = new SerializedObject(f.gameObject.AddComponent<FeutreTableau>());
+            so.FindProperty("pointe").objectReferenceValue = pointe;
+            so.FindProperty("surface").objectReferenceValue = surface.transform;
+            so.FindProperty("encre").objectReferenceValue = encre;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        var b = Group("Brosse", tb, new Vector3(xBrosse, yRebord + 0.01f, 0.05f));
+        Box("Corps", b, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), Noir, collider: false, isStatic: false);
+        Attrapable(b.gameObject, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), 0.08f);
+        b.gameObject.AddComponent<SuspenduJusquAPrise>();
+        var sob = new SerializedObject(b.gameObject.AddComponent<FeutreTableau>());
+        sob.FindProperty("pointe").objectReferenceValue = b;
+        sob.FindProperty("surface").objectReferenceValue = surface.transform;
+        sob.FindProperty("brosse").boolValue = true;
+        sob.ApplyModifiedPropertiesWithoutUndo();
     }
 
 

@@ -1,6 +1,6 @@
 // SonsSynthetiques.cs
 // Rôle : environnement et systèmes (Brunel)
-// Sons fabriqués par le code au lancement : explosion, verre brisé, toux, respiration.
+// Sons fabriqués par le code au lancement : explosion, verre brisé, toux, respiration, savon, papier, tissu.
 // Aucun fichier audio à ajouter au projet.
 // Emplacement : Assets/_Project/Scripts/Environnement/SonsSynthetiques.cs
 
@@ -103,6 +103,49 @@ public static class SonsSynthetiques
             d[i] = Mathf.Clamp((lp - lp2) * 9f * env, -1f, 1f);
         }
         return Creer("Respiration_Synth", d);
+    }
+
+    /// <summary>« Pschit » court : distributeur de savon (0,35 s).</summary>
+    public static AudioClip Pschit() => Souffle("Pschit_Synth", 0.35f, 0.55f, 18f, 21);
+
+    /// <summary>Feuille de papier tirée du distributeur (0,5 s).</summary>
+    public static AudioClip Papier()
+    {
+        var rnd = new System.Random(23);
+        int n = (int)(Freq * 0.5f);
+        var d = new float[n];
+        float hp = 0f, prec = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Freq;
+            float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+            hp = 0.6f * (hp + bruit - prec);   // passe-haut : froissement
+            prec = bruit;
+            float crepite = rnd.NextDouble() < 0.02 ? 1f : 0.35f;
+            float env = Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.5f - t) / 0.15f);
+            d[i] = Mathf.Clamp(hp * crepite * env * 0.7f, -1f, 1f);
+        }
+        return Creer("Papier_Synth", d);
+    }
+
+    /// <summary>Frottement de tissu : on enfile la blouse ou on met les lunettes (0,4 s).</summary>
+    public static AudioClip Frottement() => Souffle("Frottement_Synth", 0.4f, 0.25f, 9f, 31);
+
+    static AudioClip Souffle(string nom, float duree, float coupure, float decroissance, int graine)
+    {
+        var rnd = new System.Random(graine);
+        int n = (int)(Freq * duree);
+        var d = new float[n];
+        float lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Freq;
+            float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+            lp += (bruit - lp) * coupure;
+            float env = Mathf.Clamp01(t / 0.01f) * Mathf.Exp(-t * decroissance);
+            d[i] = Mathf.Clamp(lp * env * 1.4f, -1f, 1f);
+        }
+        return Creer(nom, d);
     }
 
     static AudioClip Creer(string nom, float[] donnees)
