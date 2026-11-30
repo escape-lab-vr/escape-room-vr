@@ -119,6 +119,23 @@ Menu **Escape Lab → Rendre quelques objets du décor attrapables** : le cahier
 
 Sons provisoires générés par code dans `Assets/_Project/Audio/Environnement` (cloche, sirène, portes, gaz, ventilation, néons, hotte, horloge, nuit dehors, sirène des pompiers, annonces de confinement et d'évacuation en voix de synthèse, décontamination). Ils peuvent être remplacés par de vrais sons libres de droits (CC0) en gardant **le même nom de fichier**.
 
+## 11. Réalisme : explosion, gaz, guidage, vibrations (Brunel, 30 novembre)
+
+Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y a rien à brancher à la main.
+
+| Élément | Script | Ce qui se passe |
+|---|---|---|
+| Explosion à la hotte | `Explosion.cs` (objet `Explosion_Hotte`) | À l'entrée dans le labo 1 : éclair, explosion, verre brisé au sol, forte vibration des manettes |
+| Gaz qui envahit le bâtiment | `GazAmbiant.cs` (objet `Gaz_Ambiant`) | Un brouillard verdâtre s'épaissit pendant la partie (environ 9 min), puis disparaît au point de rassemblement |
+| Toux et respiration | `GazAmbiant.cs` | Quand le gaz est épais, le joueur tousse ; vers la fin, il respire difficilement |
+| Guidage | `GuidagePorte.cs` (sur chaque ZoneDoor) | Une lumière verte s'allume au-dessus de la porte qui se déverrouille, et les manettes vibrent doucement |
+| Vibrations | `HaptiqueManettes.cs` | `HaptiqueManettes.Vibrer(amplitude, durée)` : utilisable par toute l'équipe (ex. : Jolin quand une énigme est réussie) |
+| Sons | `SonsSynthetiques.cs` | L'explosion, le verre, la toux et la respiration sont fabriqués par le code : aucun fichier audio à ajouter |
+| Enseigne SORTIE | builder | Verte et lumineuse |
+| Lecteurs de carte | builder | Boîtiers visibles à la porte A (`Lecteur_Carte_PorteA`) et à la porte du labo (`Lecteur_Carte_Labo`) |
+
+Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.
+
 ## Utilisation de l'IA
 
 Scripts, sons provisoires et documentation produits avec l'aide de Claude (Anthropic), relus et testés par Brunel.

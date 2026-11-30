@@ -1,0 +1,114 @@
+// SonsSynthetiques.cs
+// Rôle : environnement et systèmes (Brunel)
+// Sons fabriqués par le code au lancement : explosion, verre brisé, toux, respiration.
+// Aucun fichier audio à ajouter au projet.
+// Emplacement : Assets/_Project/Scripts/Environnement/SonsSynthetiques.cs
+
+using UnityEngine;
+
+public static class SonsSynthetiques
+{
+    const int Freq = 44100;
+
+    /// <summary>Explosion sourde : grondement grave + souffle qui retombe (2,5 s).</summary>
+    public static AudioClip Explosion()
+    {
+        var rnd = new System.Random(7);
+        int n = (int)(Freq * 2.5f);
+        var d = new float[n];
+        float bas = 0f, moyen = 0f, phase = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Freq;
+            float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+            bas += (bruit - bas) * 0.02f;      // filtre passe-bas : grondement
+            moyen += (bruit - moyen) * 0.18f;  // souffle
+            phase += 2f * Mathf.PI * Mathf.Lerp(65f, 28f, Mathf.Clamp01(t / 1.2f)) / Freq;
+            float attaque = Mathf.Clamp01(t / 0.008f);
+            float boum = Mathf.Sin(phase) * Mathf.Exp(-t * 2.2f);
+            float souffle = moyen * Mathf.Exp(-t * 3.5f);
+            float roule = bas * 6f * Mathf.Exp(-t * 1.4f);
+            d[i] = Mathf.Clamp(attaque * (0.75f * boum + 0.45f * souffle + 0.6f * roule), -1f, 1f);
+        }
+        return Creer("Explosion_Synth", d);
+    }
+
+    /// <summary>Verre qui se brise et tombe : petits éclats aigus (1,2 s).</summary>
+    public static AudioClip VerreBrise()
+    {
+        var rnd = new System.Random(11);
+        int n = (int)(Freq * 1.2f);
+        var d = new float[n];
+        for (int k = 0; k < 14; k++)
+        {
+            int debut = (int)(Freq * (k == 0 ? 0f : (float)rnd.NextDouble() * 0.9f));
+            float f = 2500f + (float)rnd.NextDouble() * 4000f, amp = k == 0 ? 0.8f : 0.15f + (float)rnd.NextDouble() * 0.3f;
+            for (int i = 0; i < Freq / 8 && debut + i < n; i++)
+            {
+                float t = (float)i / Freq;
+                float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+                d[debut + i] += amp * Mathf.Exp(-t * 45f) * (0.6f * Mathf.Sin(2f * Mathf.PI * f * t) + 0.4f * bruit);
+            }
+        }
+        for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i], -1f, 1f);
+        return Creer("Verre_Brise_Synth", d);
+    }
+
+    /// <summary>Quinte de toux : 2 ou 3 coups de toux rapprochés (environ 1,3 s).</summary>
+    public static AudioClip Toux(int graine)
+    {
+        var rnd = new System.Random(graine);
+        int coups = 2 + rnd.Next(2);
+        int n = (int)(Freq * 1.4f);
+        var d = new float[n];
+        float debut = 0.02f;
+        for (int c = 0; c < coups; c++)
+        {
+            float duree = 0.22f + (float)rnd.NextDouble() * 0.1f;
+            float voix = 140f + (float)rnd.NextDouble() * 60f;
+            float bp = 0f, bp2 = 0f;
+            int i0 = (int)(debut * Freq);
+            for (int i = 0; i < duree * Freq && i0 + i < n; i++)
+            {
+                float t = (float)i / Freq;
+                float env = Mathf.Clamp01(t / 0.012f) * Mathf.Exp(-t * 11f);
+                float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+                bp += (bruit - bp) * 0.35f;      // souffle de la gorge
+                bp2 += (bp - bp2) * 0.35f;
+                float rauque = Mathf.Sin(2f * Mathf.PI * voix * t) * (0.5f + 0.5f * bruit);
+                d[i0 + i] += env * (0.85f * (bp - bp2) * 3f + 0.35f * rauque);
+            }
+            debut += duree + 0.06f + (float)rnd.NextDouble() * 0.08f;
+        }
+        for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i] * 0.9f, -1f, 1f);
+        return Creer("Toux_Synth_" + graine, d);
+    }
+
+    /// <summary>Respiration lourde (inspiration + expiration, 3 s), à jouer en boucle.</summary>
+    public static AudioClip Respiration()
+    {
+        var rnd = new System.Random(5);
+        int n = Freq * 3;
+        var d = new float[n];
+        float lp = 0f, lp2 = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Freq;
+            float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
+            lp += (bruit - lp) * 0.08f;
+            lp2 += (lp - lp2) * 0.08f;
+            // inspiration de 0 à 1,2 s, expiration de 1,4 à 2,8 s
+            float env = t < 1.2f ? Mathf.Sin(Mathf.PI * t / 1.2f) * 0.6f
+                      : (t > 1.4f && t < 2.8f ? Mathf.Sin(Mathf.PI * (t - 1.4f) / 1.4f) : 0f);
+            d[i] = Mathf.Clamp((lp - lp2) * 9f * env, -1f, 1f);
+        }
+        return Creer("Respiration_Synth", d);
+    }
+
+    static AudioClip Creer(string nom, float[] donnees)
+    {
+        var clip = AudioClip.Create(nom, donnees.Length, 1, Freq, false);
+        clip.SetData(donnees, 0);
+        return clip;
+    }
+}

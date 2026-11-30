@@ -1,12 +1,34 @@
-# Plan du laboratoire — version 3 (pavillon Rémi-Rossignol)
+# Plan du laboratoire — version 4 (pavillon Rémi-Rossignol)
 
 **Rôle :** environnement et systèmes (Brunel)
 **Statut :** environnement v10 fusionné (PR #9) · GameManager en relecture (PR #10) · énigmes à construire (Jolin)
-**Mise à jour :** 25 novembre 2026
+**Mise à jour :** 30 novembre 2026 (nouveau design : deux labos)
 
 Le décor reproduit le **pavillon Rémi-Rossignol** de l'Université de Moncton : le hall en rotonde sur 3 niveaux, le corridor A, le labo A-111 et l'extérieur côté sud (sortie de secours, point de rassemblement, rue). Depuis la version 2, la fin du jeu se passe **dehors** : le joueur gagne en atteignant le point de rassemblement, où arrivent les pompiers.
 
 Tout le décor est construit par le menu **Escape Lab > Construire la greybox du pavillon** (`Assets/_Project/Editor/GreyboxPavillonBuilder.cs`). Relancer ce menu **remplace** tout l'objet `Greybox_Pavillon` : ne rien modifier à la main dedans.
+
+
+## Nouveau dans la version 4 : deux labos (décision du groupe, 30 novembre)
+
+Parcours : **hall → corridor → Labo 1 → Labo 2 → sortie de secours → point de rassemblement**.
+
+| Élément | Où | Nom dans la scène |
+|---|---|---|
+| Labo 1 (A-111) | inchangé, x 12 → 24 | `Labo_A111` — énigmes de Jolin (points inchangés) |
+| Porte entre les labos | mur est du labo 1, près des fenêtres (z local 7,7) | `PorteLab2` (ZoneDoor simple, s'ouvre vers le labo 2) |
+| Labo 2 (nouveau, 10 × 9 m) | à l'est du labo 1, x 24 → 34 | `Labo_2` — îlot C, hotte 3, paillasse, babillard, déchets chimiques |
+| Sortie de secours | mur sud du labo 2 (x = 29) | `PorteSortie` (même nom : le GameManager la trouve toujours) |
+| Console clavier + levier | à côté de la sortie, dans le labo 2 | `Console_Code_Levier`, `Point_Clavier`, `Point_Levier` |
+| Points pour les énigmes du labo 2 | îlot, hotte, paillasse, babillard | `Point_Labo2_Ilot`, `Point_Labo2_Hotte`, `Point_Labo2_Paillasse`, `Point_Labo2_Babillard` |
+| Dehors | palier, allée, point de rassemblement devant la sortie | `Sortie_Secours`, `Declencheur_Rassemblement` (x = 29) |
+| Pompiers et ambulance | dans la rue, juste devant la sortie | `Camion_Pompiers`, `Ambulance` |
+
+Changements dans le labo 1 : les déchets chimiques sont partis dans le labo 2 (place de la porte) et le tableau périodique est décalé de 20 cm. L'ancienne porte de secours du corridor est maintenant une porte de bureau fermée (`Porte_A104`). Après avoir reconstruit la greybox, relancer **Escape Lab > Clôturer la sortie extérieure** (la clôture suit la nouvelle sortie).
+
+**À faire par l'équipe :** Allan ajoute `PorteLab2` à la liste des énigmes du GameManager (énigmes du labo 1 → ouvre `PorteLab2` ; énigmes du labo 2 → ouvre `PorteSortie`). Jolin choisit les énigmes du labo 2.
+
+> Les sections ci-dessous décrivent la version 3 ; elles restent vraies pour le hall, le corridor et le labo 1.
 
 ---
 
