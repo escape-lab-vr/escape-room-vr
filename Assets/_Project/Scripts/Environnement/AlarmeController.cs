@@ -3,7 +3,8 @@
 // Ambiance d'urgence du pavillon :
 //   - gyrophares rouges qui tournent et clignotent (plus vite quand il reste peu de temps) ;
 //   - néons du plafond qui grésillent pendant l'alerte ;
-//   - cloches d'alarme et sirène de fin (sons spatialisés).
+//   - cloches d'alarme et sirène de fin (sons spatialisés). Les cloches sonnent fort au début de l'alerte,
+//     puis baissent jusqu'à un bruit de fond pour ne pas déranger le joueur pendant la partie.
 // Modes : Normal, Inquietude (néons du corridor qui grésillent), Alerte (fuite), FinProche (dernière minute), Victoire.
 // Emplacement : Assets/_Project/Scripts/Environnement/AlarmeController.cs
 
@@ -32,6 +33,14 @@ public class AlarmeController : MonoBehaviour
     [SerializeField] AudioSource[] cloches;
     [SerializeField] AudioSource sirene;
 
+    [Header("Volume des cloches")]
+    [Tooltip("Secondes à plein volume au début de l'alerte.")]
+    [SerializeField] float dureePleinVolume = 6f;
+    [Tooltip("Secondes pour descendre jusqu'au volume de fond.")]
+    [SerializeField] float dureeDescente = 4f;
+    [Tooltip("Volume de fond, en fraction du volume de départ (0,25 = 25 %).")]
+    [SerializeField, Range(0f, 1f)] float volumeFond = 0.25f;
+
     [Header("Départ")]
     [SerializeField] bool alerteAuDepart = true;
 
@@ -42,6 +51,8 @@ public class AlarmeController : MonoBehaviour
     MaterialPropertyBlock bloc;
     float[] intensitesDeBase;
     float[] neonsEteintsJusqua;
+    float[] volumesDeBase;
+    float debutAlerte;
 
     bool AlarmeActive => ModeActuel == Mode.Alerte || ModeActuel == Mode.FinProche;
 
@@ -52,6 +63,9 @@ public class AlarmeController : MonoBehaviour
         for (int i = 0; i < lumieresGyrophares.Length; i++)
             if (lumieresGyrophares[i] != null) intensitesDeBase[i] = lumieresGyrophares[i].intensity;
         neonsEteintsJusqua = new float[Mathf.Max(neons.Length, neonsInquietude.Length)];
+        volumesDeBase = new float[cloches.Length];
+        for (int i = 0; i < cloches.Length; i++)
+            if (cloches[i] != null) volumesDeBase[i] = cloches[i].volume;
     }
 
     void Start()
@@ -67,8 +81,12 @@ public class AlarmeController : MonoBehaviour
 
     void Appliquer(Mode mode)
     {
+        bool etaitActive = AlarmeActive;
         ModeActuel = mode;
         bool alarme = AlarmeActive;
+
+        // Début de l'alerte (ou alarme coupée) : les cloches repartent à plein volume
+        if (alarme != etaitActive) { debutAlerte = Time.time; VolumeCloches(1f); }
 
         foreach (var l in lumieresGyrophares) if (l != null) l.enabled = alarme;
 
@@ -110,6 +128,16 @@ public class AlarmeController : MonoBehaviour
             if (lumieresGyrophares[i] != null) lumieresGyrophares[i].intensity = intensitesDeBase[i] * pulse;
 
         Gresiller(neons);
+
+        // Cloches : plein volume quelques secondes, puis descente douce jusqu'au bruit de fond
+        float t = Time.time - debutAlerte - dureePleinVolume;
+        VolumeCloches(t <= 0f ? 1f : Mathf.Lerp(1f, volumeFond, t / Mathf.Max(0.1f, dureeDescente)));
+    }
+
+    void VolumeCloches(float facteur)
+    {
+        for (int i = 0; i < cloches.Length; i++)
+            if (cloches[i] != null) cloches[i].volume = volumesDeBase[i] * facteur;
     }
 
     // Néons : grésillement aléatoire et court
