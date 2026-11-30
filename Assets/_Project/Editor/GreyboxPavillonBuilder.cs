@@ -3444,6 +3444,9 @@ public static class GreyboxPavillonBuilder
         gazAmb.transform.SetParent(sys, false);
         var gaz = gazAmb.AddComponent<GazAmbiant>();
 
+        // Les événements d'un composant tout juste ajouté peuvent être vides (null) : on les crée avant d'y brancher quoi que ce soit
+        if (seq.OnConfinement == null) seq.OnConfinement = new UnityEvent();
+        if (seq.OnEvacuationReussie == null) seq.OnEvacuationReussie = new UnityEvent();
         UnityEventTools.AddPersistentListener(seq.OnConfinement, new UnityAction(explo.Declencher));
         UnityEventTools.AddPersistentListener(seq.OnConfinement, new UnityAction(gaz.Demarrer));
         UnityEventTools.AddPersistentListener(seq.OnEvacuationReussie, new UnityAction(gaz.Dissiper));
