@@ -32,7 +32,11 @@ public static class GreyboxPavillonBuilder
     const float LabH = 3f;        // hauteur du labo
     const float PorteL = 1.8f;    // largeur des doubles portes coupe-feu
     const float PorteH = 2.2f;    // hauteur des portes
-    static readonly Vector3 LabOrigin = new Vector3(12f, 0f, 1.2f); // coin sud-ouest du labo
+    static readonly Vector3 LabOrigin = new Vector3(12f, 0f, 1.2f); // coin sud-ouest du labo 1
+    static readonly Vector3 Labo2Origin = new Vector3(24f, 0f, 1.2f); // coin sud-ouest du labo 2 (à l'est du labo 1)
+    const float Labo2W = 10f;     // largeur du labo 2 (x) ; profondeur 9 m comme le labo 1
+    const float PorteLab2Z = 7.7f; // centre de la porte entre les deux labos (z local, mur est du labo 1)
+    const float SortieX = 29f;    // x de la sortie de secours (mur sud du labo 2)
 
     // Niveaux (y du sol fini)
     const float Y_RDC = 0f;
@@ -92,6 +96,7 @@ public static class GreyboxPavillonBuilder
         BuildEscalier(root.transform);
         BuildCorridor(root.transform, plafonds);
         BuildLab(root.transform, plafonds);
+        BuildLabo2(root.transform, plafonds);
         BuildExterieur(root.transform);
 
         PlacePlayer(scene);
@@ -687,9 +692,9 @@ public static class GreyboxPavillonBuilder
         Box("Sol_Damier", c, new Vector3(xm, 0.001f, 0f), new Vector3(len, 0.002f, 1.2f),
             Mat("Damier", Color.white, 0.85f, "Damier", 0.6f), collider: false);
 
-        // Murs : nord (porte du labo 0,9 m), sud (porte de secours 1,8 m et portes de bureaux décoratives)
+        // Murs : nord (porte du labo 0,9 m), sud (portes de bureaux décoratives ; la sortie de secours est maintenant dans le labo 2)
         WallAlongX("Mur_Nord", c, 1.2f, x0, x1, LabH, MurBeige, new Vector3(13.5f, 0.9f, 2.1f));
-        WallAlongX("Mur_Sud", c, -1.2f, x0, x1, CorH, MurBeige, new Vector3(23f, PorteL, PorteH));
+        WallAlongX("Mur_Sud", c, -1.2f, x0, x1, CorH, MurBeige);
 
         // Mur du fond : fenêtre et radiateur (comme au bout du vrai corridor)
         Box("Mur_Fond", c, new Vector3(x1, CorH / 2f, 0f), new Vector3(0.2f, CorH, 2.6f), MurBeige);
@@ -697,13 +702,13 @@ public static class GreyboxPavillonBuilder
         Box("Appui_Fenetre", c, new Vector3(x1 - 0.17f, 1.08f, 0f), new Vector3(0.14f, 0.04f, 1.9f), Mat("Appui_Bois", new Color(0.45f, 0.30f, 0.20f), 0.4f), collider: false);
         Box("Radiateur", c, new Vector3(x1 - 0.18f, 0.45f, 0f), new Vector3(0.12f, 0.6f, 1.2f), Blanc, collider: false);
 
-        // Portes ZoneDoor : labo (0,9 m) et sortie de secours (1,8 m, on y arrive depuis le nord)
+        // Porte ZoneDoor du labo 1 (0,9 m). La sortie de secours (PorteSortie) est au mur sud du labo 2.
         PlaceDoor("PorteLabo", "ZoneDoor_Simple", c, new Vector3(13.5f, 0f, 1.2f), Quaternion.identity);
-        porteSortie = PlaceDoor("PorteSortie", "ZoneDoor_Double", c, new Vector3(23f, 0f, -1.2f), Quaternion.Euler(0f, 180f, 0f));
 
         // Portes de bureaux et de labos (décor, fermées), avec leurs numéros
         DecorDoor("Porte_A110", c, new Vector3(14.6f, 0f, -1.09f), Quaternion.LookRotation(Vector3.back), "A-110", false);
         DecorDoor("Porte_A108", c, new Vector3(18.0f, 0f, -1.09f), Quaternion.LookRotation(Vector3.back), "A-108", true);
+        DecorDoor("Porte_A104", c, new Vector3(23.0f, 0f, -1.09f), Quaternion.LookRotation(Vector3.back), "A-104", false);
         Sign("Plaque_A111", c, "A-111", new Vector3(14.25f, 2.05f, 1.085f), Quaternion.LookRotation(Vector3.forward),
              new Vector2(0.32f, 0.1f), Color.white, Mat("Plaque_Brune", new Color(0.30f, 0.20f, 0.14f), 0.4f));
         Sign("Plaque_Labo", c, "LABORATOIRE DE CHIMIE ORGANIQUE", new Vector3(15.3f, 2.05f, 1.085f), Quaternion.LookRotation(Vector3.forward),
@@ -750,18 +755,10 @@ public static class GreyboxPavillonBuilder
         Box("Panneau_Electrique", c, new Vector3(19.4f, 1.3f, 1.08f), new Vector3(0.5f, 1.3f, 0.04f), GrisPanneau, collider: false);
         foreach (float px in new[] { 10.3f, 16.9f, 20.8f })
             Box($"Prise_{px}", c, new Vector3(px, 0.35f, -1.095f), new Vector3(0.08f, 0.12f, 0.01f), Blanc, collider: false);
-        Sign("Sortie_Secours", c, "SORTIE", new Vector3(23f, 2.45f, -1.08f), Quaternion.LookRotation(Vector3.back),
-             new Vector2(0.45f, 0.16f), new Color(0.9f, 0.1f, 0.08f), Mat("Enseigne_Sortie", new Color(0.92f, 0.92f, 0.90f), 0.4f));
-
-        // Console finale (clavier + levier) près de la sortie
-        Box("Console_Code_Levier", c, new Vector3(21.6f, 0.55f, -0.95f), new Vector3(0.8f, 1.1f, 0.45f),
-            Mat("Console", new Color(0.25f, 0.27f, 0.30f), 0.4f));
 
         var pts = Group("Points", c, Vector3.zero);
         Point("Point_Indice_Molecule", pts, new Vector3(12f, 1.3f, -0.7f));
         Point("Point_LecteurCarte_Labo", pts, new Vector3(14.1f, 1.2f, 1.08f));
-        Point("Point_Clavier", pts, new Vector3(21.6f, 1.15f, -0.8f));
-        Point("Point_Levier", pts, new Vector3(22.1f, 1.15f, -0.8f));
 
         // Faux plafond en dalles de 60 cm, gicleurs, détecteurs de fumée, grilles de ventilation
         Box("Plafond_Corridor", plafonds, new Vector3(xm, CorH + 0.025f, 0f), new Vector3(len, 0.05f, 2.4f), Dalles, collider: false);
@@ -788,9 +785,24 @@ public static class GreyboxPavillonBuilder
 
         // Murs + plinthes
         Box("Mur_Ouest", lab, new Vector3(0f, LabH / 2f, 4.5f), new Vector3(0.2f, LabH, 9f), MurBeige);
-        Box("Mur_Est",   lab, new Vector3(12f, LabH / 2f, 4.5f), new Vector3(0.2f, LabH, 9f), MurBeige);
         Box("Plinthe_Ouest", lab, new Vector3(0.11f, 0.05f, 4.5f), new Vector3(0.02f, 0.1f, 9f), Plinthe, collider: false);
-        Box("Plinthe_Est",   lab, new Vector3(11.89f, 0.05f, 4.5f), new Vector3(0.02f, 0.1f, 9f), Plinthe, collider: false);
+        // Mur est = mur commun avec le labo 2, avec la porte PorteLab2 (0,9 m × 2,1 m) près des fenêtres
+        {
+            const float pl = 0.9f, ph = 2.1f;
+            float za = PorteLab2Z - pl / 2f, zb = PorteLab2Z + pl / 2f;
+            Box("Mur_Est_Sud",     lab, new Vector3(12f, LabH / 2f, za / 2f), new Vector3(0.2f, LabH, za), MurBeige);
+            Box("Mur_Est_Nord",    lab, new Vector3(12f, LabH / 2f, (zb + 9f) / 2f), new Vector3(0.2f, LabH, 9f - zb), MurBeige);
+            Box("Mur_Est_Linteau", lab, new Vector3(12f, (ph + LabH) / 2f, PorteLab2Z), new Vector3(0.2f, LabH - ph, pl), MurBeige);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                Box("Plinthe_Est_Sud",  lab, new Vector3(12f + sx * 0.11f, 0.05f, za / 2f), new Vector3(0.02f, 0.1f, za), Plinthe, collider: false);
+                Box("Plinthe_Est_Nord", lab, new Vector3(12f + sx * 0.11f, 0.05f, (zb + 9f) / 2f), new Vector3(0.02f, 0.1f, 9f - zb), Plinthe, collider: false);
+            }
+            // Porte ZoneDoor : s'ouvre vers l'est (vers le labo 2). Allan l'ajoute à la liste des énigmes du GameManager.
+            PlaceDoor("PorteLab2", "ZoneDoor_Simple", lab, new Vector3(12f, 0f, PorteLab2Z), Quaternion.Euler(0f, 90f, 0f));
+            Sign("Plaque_Labo2", lab, "LABO 2", new Vector3(11.885f, 2.3f, PorteLab2Z), Quaternion.LookRotation(Vector3.right),
+                 new Vector2(0.5f, 0.12f), Color.white, Mat("Plaque_Brune", new Color(0.30f, 0.20f, 0.14f), 0.4f));
+        }
 
         BuildFenetresLabo(lab, alu);
 
@@ -963,22 +975,8 @@ public static class GreyboxPavillonBuilder
         Box("Chaine", bon, new Vector3(0f, 1.1f, 0f), new Vector3(0.26f, 0.03f, 0.26f), Metal, collider: false);
         Sign("Etiquette_Azote", bon, "N<sub>2</sub>", new Vector3(-0.118f, 0.9f, 0f), Quaternion.LookRotation(Vector3.right),
              new Vector2(0.12f, 0.1f), Color.white, null);
-        // Déchets chimiques contre le mur est : bac de rétention jaune, deux bidons attrapables, affiche au mur
-        var dechets = Group("Dechets_Chimiques", lab, new Vector3(11.55f, 0f, 7.55f));
-        Box("Bac_Retention", dechets, new Vector3(0f, 0.04f, 0f), new Vector3(0.6f, 0.08f, 0.95f), Mat("Plastique_Jaune", new Color(0.98f, 0.82f, 0.05f), 0.4f));
-        string[] types = { "HALOGÉNÉS", "NON HALOGÉNÉS" };
-        for (int d = 0; d < 2; d++)
-        {
-            var bidon = Verrerie("Bidon", $"Bidon_{d}", dechets, new Vector3(0f, 0.08f, -0.22f + d * 0.44f), null, true);
-            bidon.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
-            Sign("Etiquette", bidon.transform, $"SOLVANTS\n<size=70%>{types[d]}</size>", new Vector3(0f, 0.2f, 0.152f),
-                 Quaternion.LookRotation(Vector3.back), new Vector2(0.2f, 0.12f), Color.black, Jaune);
-        }
-        Sign("Etiquette_Dechets", lab, "DÉCHETS CHIMIQUES\n<size=70%>SOLVANTS ORGANIQUES</size>", new Vector3(11.885f, 1.0f, 7.55f),
-             Quaternion.LookRotation(Vector3.right), new Vector2(0.75f, 0.2f), Color.black, Jaune);
-
-        // Tableau périodique et horloge (mur est, au-dessus des déchets)
-        Box("Tableau_Periodique", lab, new Vector3(11.885f, 1.65f, 6.6f), new Vector3(0.01f, 0.9f, 1.6f),
+        // Tableau périodique et horloge (mur est, au-dessus du réfrigérateur ; la porte du labo 2 est juste au nord)
+        Box("Tableau_Periodique", lab, new Vector3(11.885f, 1.65f, 6.4f), new Vector3(0.01f, 0.9f, 1.6f),
             TexMat("Tableau_Periodique", 1.6f, 0.9f), collider: false);
         var horloge = Disc("Horloge", lab, new Vector3(11.88f, 2.5f, 6.6f), 0.35f, 0.03f, Blanc, false);
         horloge.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
@@ -1001,6 +999,106 @@ public static class GreyboxPavillonBuilder
         Box("Plafond_Labo", plafonds, LabOrigin + new Vector3(6f, LabH + 0.025f, 4.5f), new Vector3(12f, 0.05f, 9f), Dalles, collider: false);
         CeilingDetails(lab, LabH, new[] { 1.5f, 4.5f, 7.5f, 10.5f }, new[] { 4.5f },
                        new[] { new Vector3(4.5f, 0f, 1.2f), new Vector3(8.5f, 0f, 7.8f) });
+    }
+
+    // ------------------------------------------------------------------ LABO 2 (A-113)
+    // Deuxième salle : on y entre par PorteLab2 (mur est du labo 1) quand les énigmes du labo 1 sont résolues.
+    // La sortie de secours (PorteSortie) est au mur sud : elle donne dehors, vers le point de rassemblement et la rue.
+    // Positions LOCALES au labo 2 (origine = coin sud-ouest, x = 24 dans la scène). x : ouest → est (10 m), z : sud → fenêtres (9 m).
+    static void BuildLabo2(Transform root, Transform plafonds)
+    {
+        var lab = Group("Labo_2", root, Labo2Origin);
+        var meuble = Mat("Meuble_Brun", new Color(0.42f, 0.26f, 0.17f), 0.45f, "Bois", 1f);
+        var dessus = Mat("Dessus_Noir", new Color(0.05f, 0.05f, 0.05f), 0.8f);
+        var alu = Mat("Aluminium", new Color(0.80f, 0.81f, 0.82f), 0.7f);
+        float W = Labo2W, xm = W / 2f;
+
+        Box("Sol_Labo2", lab, new Vector3(xm, -0.05f, 4.5f), new Vector3(W, 0.1f, 9f),
+            Mat("Carrelage_Labo", Color.white, 0.6f, "Carrelage_Labo", 1.2f));
+
+        // Murs : le mur ouest est le mur commun avec le labo 1 (déjà construit). Sud : sortie de secours 1,8 m. Est : plein.
+        WallAlongX("Mur_Sud", lab, 0f, 0.1f, W + 0.1f, LabH, MurBeige, new Vector3(SortieX - Labo2Origin.x, PorteL, PorteH));
+        Box("Mur_Est", lab, new Vector3(W, LabH / 2f, 4.5f), new Vector3(0.2f, LabH, 9.2f), MurBeige);
+        Box("Plinthe_Est", lab, new Vector3(W - 0.11f, 0.05f, 4.5f), new Vector3(0.02f, 0.1f, 9f), Plinthe, collider: false);
+
+        // Mur nord : allège, bandeau vitré et trumeaux (comme le labo 1)
+        var f = Group("Fenetres_Nord", lab, Vector3.zero);
+        Box("Mur_Nord_Bas",  f, new Vector3(xm, 0.5f, 9f), new Vector3(W + 0.2f, 1.0f, 0.2f), MurBeige);
+        Box("Mur_Nord_Haut", f, new Vector3(xm, 2.8f, 9f), new Vector3(W + 0.2f, 0.4f, 0.2f), MurBeige);
+        Box("Vitrage", f, new Vector3(xm, 1.8f, 9.02f), new Vector3(W, 1.6f, 0.02f), Verre);
+        for (int i = 0; i <= 5; i++)
+        {
+            float px = Mathf.Clamp(2f * i, 0.15f, W - 0.15f);
+            Box($"Trumeau_{i}", f, new Vector3(px, 1.8f, 9f), new Vector3((i == 0 || i == 5) ? 0.1f : 0.3f, 1.6f, 0.2f), MurBeige);
+        }
+        Box("Appui_Fenetres", f, new Vector3(xm, 1.0f, 8.85f), new Vector3(W, 0.03f, 0.12f), alu, collider: false);
+
+        // ---- Sortie de secours (ZoneDoor double, s'ouvre vers le dehors). Le GameManager la trouve par son nom « PorteSortie ».
+        float sx = SortieX - Labo2Origin.x;
+        porteSortie = PlaceDoor("PorteSortie", "ZoneDoor_Double", lab, new Vector3(sx, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+        Sign("Sortie_Secours", lab, "SORTIE", new Vector3(sx, 2.45f, 0.12f), Quaternion.LookRotation(Vector3.back),
+             new Vector2(0.45f, 0.16f), new Color(0.9f, 0.1f, 0.08f), Mat("Enseigne_Sortie", new Color(0.92f, 0.92f, 0.90f), 0.4f));
+        // Console finale (clavier + levier) juste à côté de la sortie
+        Box("Console_Code_Levier", lab, new Vector3(sx + 2f, 0.55f, 0.33f), new Vector3(0.8f, 1.1f, 0.45f),
+            Mat("Console", new Color(0.25f, 0.27f, 0.30f), 0.4f));
+
+        // ---- Îlot central et paillasse sous les fenêtres
+        Ilot("IlotC", lab, new Vector3(xm, 0f, 4.6f), 5f, meuble, dessus, false);
+        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC", lab, new Vector3(3.2f, 0.92f, 4.3f), Liquide("Rose", new Color(0.95f, 0.35f, 0.6f)), true);
+        Verrerie("Becher", "Becher_IlotC", lab, new Vector3(6.6f, 0.92f, 4.9f), null, true);
+        RackTubes(lab, "Portoir_Tubes_Labo2", new Vector3(5.9f, 0.92f, 4.3f));
+
+        var pn = Group("Paillasse_Fenetres", lab, Vector3.zero);
+        RangeeCaissons(pn, "Caisson_Nord", new Vector3(0.2f, 0f, 8.6f), Vector3.right, W - 0.4f, Vector3.back, 0.6f, meuble);
+        Box("Dessus", pn, new Vector3(xm, 0.9f, 8.58f), new Vector3(W - 0.35f, 0.04f, 0.68f), dessus);
+        Balance("Balance_Labo2", pn, new Vector3(1.4f, 0.92f, 8.6f));
+        PlaqueAgitatrice("Plaque_Agitatrice_Labo2", pn, new Vector3(2.6f, 0.92f, 8.55f), Liquide("Jaune", new Color(0.95f, 0.85f, 0.2f)));
+        PhMetre("PH_Metre_Labo2", pn, new Vector3(3.6f, 0.92f, 8.6f));
+        Spectro(pn, new Vector3(5.2f, 0.92f, 8.55f));
+        Centrifugeuse(pn, new Vector3(6.8f, 0.92f, 8.6f));
+        Microscope(pn, new Vector3(8.4f, 0.92f, 8.6f));
+        Verrerie("Becher", "Becher_Labo2", pn, new Vector3(4.3f, 0.92f, 8.55f), Liquide("Bleu", new Color(0.2f, 0.45f, 0.9f)), true);
+
+        // ---- Mur est : hotte, babillard, déchets chimiques
+        Hotte("Hotte_3", lab, new Vector3(W - 0.55f, 0f, 3.2f), meuble, dessus, alu, false);
+        Babillard("Babillard_Labo2", lab, new Vector3(W - 0.115f, 1.5f, 5.4f), Quaternion.LookRotation(Vector3.right), 1.4f, 0.9f);
+        // Déchets chimiques (déplacés du labo 1) : bac de rétention jaune, deux bidons attrapables, affiche au mur
+        var dechets = Group("Dechets_Chimiques", lab, new Vector3(Labo2W - 0.45f, 0f, 7.3f));
+        Box("Bac_Retention", dechets, new Vector3(0f, 0.04f, 0f), new Vector3(0.6f, 0.08f, 0.95f), Mat("Plastique_Jaune", new Color(0.98f, 0.82f, 0.05f), 0.4f));
+        string[] types = { "HALOGÉNÉS", "NON HALOGÉNÉS" };
+        for (int d = 0; d < 2; d++)
+        {
+            var bidon = Verrerie("Bidon", $"Bidon_{d}", dechets, new Vector3(0f, 0.08f, -0.22f + d * 0.44f), null, true);
+            bidon.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            Sign("Etiquette", bidon.transform, $"SOLVANTS\n<size=70%>{types[d]}</size>", new Vector3(0f, 0.2f, 0.152f),
+                 Quaternion.LookRotation(Vector3.back), new Vector2(0.2f, 0.12f), Color.black, Jaune);
+        }
+        Sign("Etiquette_Dechets", lab, "DÉCHETS CHIMIQUES\n<size=70%>SOLVANTS ORGANIQUES</size>", new Vector3(Labo2W - 0.115f, 1.0f, 7.3f),
+             Quaternion.LookRotation(Vector3.right), new Vector2(0.75f, 0.2f), Color.black, Jaune);
+
+
+        // ---- Mur ouest : douche d'urgence et extincteur (près de la sortie)
+        DoucheUrgence(lab, new Vector3(0.45f, 0f, 1.3f));
+        Extincteur("Extincteur_Labo2", lab, new Vector3(0.22f, 0f, 2.6f));
+
+        var tab = Group("Tabourets", lab, Vector3.zero);
+        Vector3[] tabs = { new Vector3(2.05f, 0f, 4.2f), new Vector3(2.05f, 0f, 5.0f), new Vector3(7.95f, 0f, 4.2f), new Vector3(7.95f, 0f, 5.0f) };
+        for (int ti = 0; ti < tabs.Length; ti++) Tabouret($"Tabouret_{ti}", tab, tabs[ti]);
+
+        // Points pour l'équipe : Jolin place ses énigmes du labo 2 ici ; clavier et levier de la console finale
+        var pts = Group("Points", lab, Vector3.zero);
+        Point("Point_Labo2_Ilot",      pts, new Vector3(xm, 0.95f, 4.6f));
+        Point("Point_Labo2_Hotte",     pts, new Vector3(W - 1f, 1.2f, 3.2f));
+        Point("Point_Labo2_Paillasse", pts, new Vector3(4.3f, 0.95f, 8.5f));
+        Point("Point_Labo2_Babillard", pts, new Vector3(W - 0.15f, 1.5f, 5.4f));
+        Point("Point_Clavier", pts, new Vector3(sx + 2f, 1.15f, 0.48f));
+        Point("Point_Levier",  pts, new Vector3(sx + 2.5f, 1.15f, 0.48f));
+        Point("Ancre_Teleport_Labo2", pts, new Vector3(xm, 0f, 2.4f), 0f);
+
+        // Faux plafond en dalles, détails techniques
+        Box("Plafond_Labo2", plafonds, Labo2Origin + new Vector3(xm, LabH + 0.025f, 4.5f), new Vector3(W, 0.05f, 9f), Dalles, collider: false);
+        CeilingDetails(lab, LabH, new[] { 2f, 5f, 8f }, new[] { 4.5f },
+                       new[] { new Vector3(3f, 0f, 1.5f), new Vector3(7f, 0f, 7.5f) });
     }
 
     const string NotesTableau =
@@ -2441,7 +2539,7 @@ public static class GreyboxPavillonBuilder
                 EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f), collider: false);
         }
         // Allée du point de rassemblement jusqu'au trottoir de la rue
-        Box("Allee_Rue", rue, new Vector3(23f, -0.06f, -12.2f), new Vector3(1.6f, 0.1f, 4.6f), trottoir);
+        Box("Allee_Rue", rue, new Vector3(SortieX, -0.06f, -12.2f), new Vector3(1.6f, 0.1f, 4.6f), trottoir);
 
         // Limites du terrain (invisibles), cachées derrière les rangées d'arbres
         var lim = Group("Limites", ext, Vector3.zero);
@@ -2456,8 +2554,8 @@ public static class GreyboxPavillonBuilder
         System.Func<float, float, float> R = (a, b) => a + (float)rnd.NextDouble() * (b - a);
         var places = new List<Vector3>();
         Vector3[] fixes = { new Vector3(14f, 0f, 16f), new Vector3(19.5f, 0f, 18.5f), new Vector3(25f, 0f, 15.5f), new Vector3(29f, 0f, 20f),
-                            new Vector3(9f, 0f, 21f), new Vector3(-12f, 0f, 14f), new Vector3(30f, 0f, -12f), new Vector3(-14f, 0f, -11f),
-                            new Vector3(-10f, 0f, 20f), new Vector3(34f, 0f, 4f), new Vector3(36f, 0f, -6f), new Vector3(-16f, 0f, 2f) };
+                            new Vector3(9f, 0f, 21f), new Vector3(-12f, 0f, 14f), new Vector3(35f, 0f, -11.5f), new Vector3(-14f, 0f, -11f),
+                            new Vector3(-10f, 0f, 20f), new Vector3(38.5f, 0f, 6f), new Vector3(37f, 0f, -6f), new Vector3(-16f, 0f, 2f) };
         places.AddRange(fixes);
         for (float x = -34f; x <= 44f; x += 6.5f) { places.Add(new Vector3(x + R(-1.5f, 1.5f), 0f, R(-34f, -27f))); places.Add(new Vector3(x + R(-1.5f, 1.5f), 0f, R(33f, 37f))); }
         for (float z = -20f; z <= 28f; z += 7f) { places.Add(new Vector3(R(42f, 46f), 0f, z + R(-1.5f, 1.5f))); places.Add(new Vector3(R(-36f, -31f), 0f, z + R(-1.5f, 1.5f))); }
@@ -2467,19 +2565,21 @@ public static class GreyboxPavillonBuilder
             else Erable(arbres, $"Erable_{a}", places[a], R(5f, 8f), rnd);
         }
 
-        // Derrière la porte de secours : palier en béton, allée, herbe praticable et point de rassemblement
+        // Herbe au sud du corridor (plus de porte de ce côté)
+        Box("Herbe_Sud_Corridor", ext, new Vector3(16.85f, -0.12f, -5.4f), new Vector3(14.7f, 0.1f, 8.2f), herbe);
+
+        // Derrière la sortie de secours du labo 2 : palier en béton, allée, point de rassemblement (la rue est au bout)
         var sortie = Group("Sortie_Secours", ext, Vector3.zero);
-        Box("Herbe_Sortie", sortie, new Vector3(16.85f, -0.12f, -5.4f), new Vector3(14.7f, 0.1f, 8.2f), herbe);
-        Box("Palier_Beton", sortie, new Vector3(23f, -0.05f, -2.9f), new Vector3(3f, 0.1f, 3.2f), trottoir);
-        Box("Allee", sortie, new Vector3(23f, -0.06f, -7f), new Vector3(1.6f, 0.1f, 5f), trottoir);
+        Box("Palier_Beton", sortie, new Vector3(SortieX, -0.05f, -0.4f), new Vector3(3f, 0.1f, 3.2f), trottoir);
+        Box("Allee", sortie, new Vector3(SortieX, -0.06f, -5.95f), new Vector3(1.6f, 0.1f, 7.9f), trottoir);
         var poteau = Mat("Poteau_Lampadaire", new Color(0.18f, 0.18f, 0.20f), 0.5f);
-        Box("Lampadaire_Poteau", sortie, new Vector3(25f, 1.75f, -4f), new Vector3(0.1f, 3.5f, 0.1f), poteau);
-        Box("Lampadaire_Tete", sortie, new Vector3(24.8f, 3.5f, -4f), new Vector3(0.5f, 0.12f, 0.25f),
+        Box("Lampadaire_Poteau", sortie, new Vector3(SortieX + 2f, 1.75f, -3f), new Vector3(0.1f, 3.5f, 0.1f), poteau);
+        Box("Lampadaire_Tete", sortie, new Vector3(SortieX + 1.8f, 3.5f, -3f), new Vector3(0.5f, 0.12f, 0.25f),
             EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f), collider: false);
         // Panneau vert « Point de rassemblement » : le but du joueur une fois dehors
         var vert = Mat("Panneau_Vert", new Color(0.05f, 0.45f, 0.20f), 0.4f);
-        Box("Panneau_Poteau", sortie, new Vector3(23f, 0.9f, -9.4f), new Vector3(0.06f, 1.8f, 0.06f), Metal);
-        Sign("Panneau_Rassemblement", sortie, "POINT DE\nRASSEMBLEMENT", new Vector3(23f, 1.95f, -9.36f),
+        Box("Panneau_Poteau", sortie, new Vector3(SortieX + 1.2f, 0.9f, -9.4f), new Vector3(0.06f, 1.8f, 0.06f), Metal);
+        Sign("Panneau_Rassemblement", sortie, "POINT DE\nRASSEMBLEMENT", new Vector3(SortieX + 1.2f, 1.95f, -9.36f),
              Quaternion.LookRotation(Vector3.back), new Vector2(0.8f, 0.45f), Color.white, vert);
     }
 
@@ -3105,6 +3205,9 @@ public static class GreyboxPavillonBuilder
         foreach (float lx in new[] { 2.5f, 6f, 9.5f }) // labo : luminaires encastrés dans les dalles
             foreach (float lz in new[] { 2.5f, 6.5f })
                 Lampe($"Labo_{lx}_{lz}", lampes, LabOrigin + new Vector3(lx, LabH - 0.01f, lz), false, new Vector3(1.2f, 0.02f, 0.6f), lampeMat, chaud, 1.1f);
+        foreach (float lx in new[] { 2.5f, 7.5f }) // labo 2
+            foreach (float lz in new[] { 2.5f, 6.5f })
+                Lampe($"Labo2_{lx}_{lz}", lampes, Labo2Origin + new Vector3(lx, LabH - 0.01f, lz), false, new Vector3(1.2f, 0.02f, 0.6f), lampeMat, chaud, 1.1f);
 
         // Gyrophares : sous-sol (la lueur rouge monte par le puits), corridor, labo
         var gyroGroup = Group("Gyrophares", sys, Vector3.zero);
@@ -3113,8 +3216,9 @@ public static class GreyboxPavillonBuilder
         var gyroPos = new[] {
             new Vector3(0f, Y_RDC - Dalle - 0.08f, 5.5f),
             new Vector3(17f, CorH - 0.08f, 0f),
-            LabOrigin + new Vector3(6f, LabH - 0.08f, 4.5f) };
-        var gyroRange = new[] { 10f, 7f, 7f };
+            LabOrigin + new Vector3(6f, LabH - 0.08f, 4.5f),
+            Labo2Origin + new Vector3(Labo2W / 2f, LabH - 0.08f, 4.5f) };
+        var gyroRange = new[] { 10f, 7f, 7f, 7f };
         for (int i = 0; i < gyroPos.Length; i++)
         {
             var g = Disc($"Gyrophare_{i}", gyroGroup, gyroPos[i], 0.18f, 0.12f, gyroMat, false);
@@ -3154,8 +3258,9 @@ public static class GreyboxPavillonBuilder
 
         // Ventilation : un bruit de fond dans chaque zone
         var ventClip = Clip("Ambiance_Ventilation");
-        var ventNoms = new[] { "Ventilation_Hall", "Ventilation_Corridor", "Ventilation_Labo" };
-        var ventPos = new[] { new Vector3(0f, 3f, 0f), new Vector3(16f, 2.4f, 0f), LabOrigin + new Vector3(6f, 2.7f, 4.5f) };
+        var ventNoms = new[] { "Ventilation_Hall", "Ventilation_Corridor", "Ventilation_Labo", "Ventilation_Labo2" };
+        var ventPos = new[] { new Vector3(0f, 3f, 0f), new Vector3(16f, 2.4f, 0f), LabOrigin + new Vector3(6f, 2.7f, 4.5f),
+                              Labo2Origin + new Vector3(Labo2W / 2f, 2.7f, 4.5f) };
         for (int i = 0; i < ventNoms.Length; i++)
         {
             var v = new GameObject(ventNoms[i]);
@@ -3252,7 +3357,7 @@ public static class GreyboxPavillonBuilder
         hor.transform.localPosition = LabOrigin + new Vector3(11.8f, 2.5f, 6.6f);
         Source(hor, Clip("Horloge_Tic"), true, true, 0.25f, 1f, 4f);
         var nuitClip = Clip("Nuit_Exterieur");
-        var nuitPos = new[] { new Vector3(21f, 1.5f, -6.5f), new Vector3(0f, 1.5f, 17f), new Vector3(20f, 1.5f, 14f) };
+        var nuitPos = new[] { new Vector3(SortieX, 1.5f, -5.5f), new Vector3(0f, 1.5f, 17f), new Vector3(20f, 1.5f, 14f) };
         for (int i = 0; i < nuitPos.Length; i++)
         {
             var ng = new GameObject($"Nuit_Dehors_{i}");
@@ -3261,16 +3366,16 @@ public static class GreyboxPavillonBuilder
             Source(ng, nuitClip, true, true, 0.4f, 1f, 11f);
         }
 
-        // Fin : camion de pompiers derrière la clôture, gyrophares éteints jusqu'à l'évacuation
+        // Fin : camion de pompiers et ambulance dans la rue, juste devant la sortie du labo 2 ; gyrophares éteints jusqu'à l'évacuation
         var feux = new List<Object>();
         var feuxLumieres = new List<Object>();
-        var camion = Camion(sys, new Vector3(17.5f, -0.04f, -19.6f), feux, feuxLumieres);
-        Ambulance(sys, new Vector3(7.5f, -0.04f, -18.4f), feux, feuxLumieres);
+        var camion = Camion(sys, new Vector3(SortieX + 4.5f, -0.04f, -19.6f), feux, feuxLumieres);
+        Ambulance(sys, new Vector3(SortieX - 5.5f, -0.04f, -18.4f), feux, feuxLumieres);
         var sirenePomp = Source(camion.gameObject, Clip("Sirene_Pompiers"), true, false, 0.35f, 1f, 40f);
         var annEvac = new GameObject("Annonce_Evacuation");
         annEvac.transform.SetParent(sys, false);
         var sonAnnEvac = Source(annEvac, Clip("Annonce_Evacuation"), false, false, 0.9f, 0f, 50f);
-        var zoneRass = Zone("Declencheur_Rassemblement", sys, new Vector3(21.5f, 1.5f, -7.4f), new Vector3(6f, 3f, 4.2f));
+        var zoneRass = Zone("Declencheur_Rassemblement", sys, new Vector3(SortieX, 1.5f, -7.4f), new Vector3(6f, 3f, 4.2f));
         UnityEventTools.AddPersistentListener(zoneRass.OnEntree, new UnityAction(seq.Evacuation));
         EditorUtility.SetDirty(zoneRass);
 
@@ -3733,8 +3838,8 @@ public static class GreyboxPavillonBuilder
         // Éclairage extérieur (précalculé) : marquise de l'entrée, porte de secours, lampadaire du point de rassemblement
         var ext = new[] {
             (nom: "Lumiere_Entree", pos: new Vector3(0f, 3.2f, 13.2f), portee: 9f, force: 1.6f),
-            (nom: "Lumiere_Porte_Secours", pos: new Vector3(23f, 2.6f, -1.6f), portee: 7f, force: 1.4f),
-            (nom: "Lumiere_Lampadaire", pos: new Vector3(24.8f, 3.3f, -4f), portee: 11f, force: 2.2f),
+            (nom: "Lumiere_Porte_Secours", pos: new Vector3(SortieX, 2.6f, 0.8f), portee: 7f, force: 1.4f),
+            (nom: "Lumiere_Lampadaire", pos: new Vector3(SortieX + 1.8f, 3.3f, -3f), portee: 11f, force: 2.2f),
             (nom: "Lumiere_Rue_1", pos: new Vector3(8f, 4.6f, -15.2f), portee: 15f, force: 2.4f),
             (nom: "Lumiere_Rue_2", pos: new Vector3(26f, 4.6f, -15.2f), portee: 15f, force: 2.4f) };
         foreach (var e in ext)
@@ -3764,6 +3869,8 @@ public static class GreyboxPavillonBuilder
             for (float x = 10f; x <= 23.5f; x += 2.5f) pts.Add(new Vector3(x, h, 0f));
             for (float x = 1.5f; x <= 10.5f; x += 3f)
                 for (float z = 1.5f; z <= 7.5f; z += 3f) pts.Add(LabOrigin + new Vector3(x, h, z));
+            for (float x = 1.5f; x <= 8.5f; x += 3.5f)
+                for (float z = 1.5f; z <= 7.5f; z += 3f) pts.Add(Labo2Origin + new Vector3(x, h, z));
         }
         sondesGo.AddComponent<LightProbeGroup>().probePositions = pts.ToArray();
 
