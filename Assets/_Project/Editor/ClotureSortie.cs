@@ -8,8 +8,9 @@ using UnityEngine;
 
 public static class ClotureSortie
 {
-    // Zone praticable dehors : de la façade du corridor (z = -1,2) jusqu'au point de rassemblement.
-    const float XOuest = 9.5f, XEst = 24.6f, ZNord = -1.2f, ZSud = -9.8f;
+    // Zone praticable dehors : devant la sortie de secours du labo 2 (mur sud, z = 1,2), jusqu'au point de rassemblement.
+    // Ouest : contre le bout du corridor (x = 24) ; est : dans l'alignement du mur est du labo 2 (x = 34).
+    const float XOuest = 24.2f, XEst = 34.2f, ZNordOuest = -1.3f, ZNordEst = 1.1f, ZSud = -9.8f;
     const float HauteurCloture = 1.1f, HauteurMurInvisible = 3f;
 
     [MenuItem("Escape Lab/Clôturer la sortie extérieure")]
@@ -19,7 +20,7 @@ public static class ClotureSortie
         Transform parent = null;
         if (sortie != null)
         {
-            // « Sortie_Secours » existe aussi comme panneau dans le corridor : on prend le groupe sous « Exterieur ».
+            // « Sortie_Secours » existe aussi comme panneau dans le labo 2 : on prend le groupe sous « Exterieur ».
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
                 if (t.name == "Sortie_Secours" && t.parent != null && t.parent.name == "Exterieur") { parent = t; break; }
         }
@@ -40,10 +41,10 @@ public static class ClotureSortie
         if (parent != null) groupe.transform.SetParent(parent, false);
         var metal = Materiau();
 
-        // Trois côtés ouverts : ouest (vers le hall), sud (derrière le panneau), est (bout du bâtiment).
-        Cote(groupe.transform, "Ouest", new Vector3(XOuest, 0f, ZNord), new Vector3(XOuest, 0f, ZSud), metal);
-        Cote(groupe.transform, "Sud",   new Vector3(XOuest, 0f, ZSud),  new Vector3(XEst,   0f, ZSud), metal);
-        Cote(groupe.transform, "Est",   new Vector3(XEst,   0f, ZSud),  new Vector3(XEst,   0f, ZNord), metal);
+        // Trois côtés : ouest (bout du corridor), sud (derrière le panneau), est (dans l'alignement du labo 2).
+        Cote(groupe.transform, "Ouest", new Vector3(XOuest, 0f, ZNordOuest), new Vector3(XOuest, 0f, ZSud), metal);
+        Cote(groupe.transform, "Sud",   new Vector3(XOuest, 0f, ZSud),       new Vector3(XEst,   0f, ZSud), metal);
+        Cote(groupe.transform, "Est",   new Vector3(XEst,   0f, ZSud),       new Vector3(XEst,   0f, ZNordEst), metal);
         return groupe;
     }
 
