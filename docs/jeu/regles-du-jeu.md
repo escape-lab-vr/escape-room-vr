@@ -2,7 +2,7 @@
 
 *Rédigé par Brunel (environnement et systèmes), 30 novembre 2026. À ajuster avec Jolin (énigmes) et Sarata (minuteur) si besoin.*
 
-Ces règles sont aussi affichées **dans le jeu**, sur le panneau « Règles du jeu » du hall d'entrée, juste devant le point de départ du joueur.
+Ces règles sont aussi affichées **dans le jeu**, sur le panneau « Règles du jeu » placé au centre de l'entrée principale, avant les marches, juste devant le joueur au départ.
 
 ## Mission
 
@@ -33,9 +33,11 @@ Une expérience a mal tourné dans le laboratoire : une explosion libère un gaz
 
 | Action | Commande |
 |---|---|
-| Se déplacer, tourner, se téléporter | Joysticks |
-| Attraper un objet | Bouton de prise (grip) |
-| Utiliser un objet | Gâchette |
+| Avancer | Joystick gauche |
+| Tourner, se téléporter | Joystick droit |
+| Attraper un objet | Bouton de prise (grip), sur le côté de la manette |
+| Utiliser un objet, appuyer sur un bouton | Gâchette |
+| Ouvrir une armoire ou un tiroir | Grip, la main sur la poignée |
 | Sauter | Bouton A |
 
 ## Sécurité du joueur
