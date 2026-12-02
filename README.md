@@ -31,25 +31,25 @@ Le joueur se rend au laboratoire du bâtiment pour faire des expériences. Souda
 |---|---|---|---|
 | 1 | Accueil du bâtiment | 1 minute, propre à cette salle | Débloquer la porte qui mène au laboratoire |
 | 2 | Laboratoire | Environ 9 minutes, partagé avec la salle 3 | Trouver les indices pour débloquer la porte vers la salle 3 |
-| 3 | *À définir* | Même minuteur que la salle 2 | Dernière énigme et dernière mécanique pour sortir du bâtiment |
+| 3 | Labo 2 (accès par `PorteLab2`) | Même minuteur que la salle 2 | Dernière énigme, puis sortie de secours (`PorteSortie`) vers le point de rassemblement dehors |
 
-- **Victoire :** le joueur sort du bâtiment avant la fin du temps.
+- **Victoire :** le joueur sort du bâtiment et atteint le point de rassemblement avant la fin du temps.
 - **Game Over :** le temps est écoulé.
 
-Le détail des énigmes est en cours de rédaction (document « Scénario et énigmes »). Le plan du décor est décrit dans [`docs/environnement/plan-laboratoire.md`](docs/environnement/plan-laboratoire.md).
+Le détail des énigmes est en cours de rédaction (document « Scénario et énigmes »). Les règles affichées dans le jeu sont dans [`docs/jeu/regles-du-jeu.md`](docs/jeu/regles-du-jeu.md), et le plan du décor dans [`docs/environnement/plan-laboratoire.md`](docs/environnement/plan-laboratoire.md).
 
 ## Fonctionnalités
 
 | Fonctionnalité | État | Détails |
 |---|---|---|
-| Environnement immersif | ✅ En place | Pavillon à l'échelle réelle (hall, corridor, laboratoire A-111, extérieur), généré par un script d'éditeur |
-| Locomotion | 🟡 En place, à corriger | Téléportation (XR Interaction Toolkit) ; problème de saut vers le plafond à corriger |
+| Environnement immersif | ✅ En place | Pavillon à l'échelle réelle (entrée, hall, corridor, Labo 1, Labo 2, extérieur), généré par un script d'éditeur ; explosion et gaz qui envahit le bâtiment |
+| Locomotion | ✅ En place | Déplacement continu, rotation et téléportation (XR Interaction Toolkit) ; saut limité à 45 cm |
 | Interactions VR | 🟡 En cours | Objets du décor (tiroirs, liquides à verser, ordinateur, extincteur…) ; énigmes en cours de réalisation |
-| Retours utilisateur | 🟡 En cours | Sons et voyants des portes, alarme, gyrophares ; retours des énigmes à ajouter |
+| Retours utilisateur | 🟡 En cours | Sons, voyants et lumière verte des portes, vibrations des manettes, alarme, toux du joueur ; retours des énigmes à ajouter |
 | Interface immersive | 🟡 En cours | Minuteur, menu « Nouvelle partie », rappel des objectifs |
-| Gestion des états | 🟡 En cours d'intégration | GameManager : démarrage, progression, fin proche, victoire, Game Over, nouvelle partie (PR #10) |
+| Gestion des états | ✅ En place | GameManager : démarrage, progression, fin proche, victoire, Game Over, nouvelle partie |
 | Temps et score | 🟡 En cours | Compte à rebours ; affichage du temps final à la victoire |
-| Fonctionnalité avancée | ❓ À confirmer | Audio spatial ou physique des liquides |
+| Fonctionnalité avancée | ✅ En place | **Audio spatial 3D** (alarme, sifflement du gaz, hotte, explosion, sirène des pompiers) et **retour haptique** (vibrations des manettes) |
 
 ## Configuration technique
 
@@ -96,11 +96,11 @@ Le détail des énigmes est en cours de rédaction (document « Scénario et én
 Assets/_Project/
 ├── Editor/            Script de génération du pavillon (menu « Escape Lab »)
 ├── Scripts/
-│   ├── GameManager.cs         Déroulement de la partie (PR #10)
+│   ├── GameManager.cs         Déroulement de la partie
 │   ├── MinuteurJeu.cs         Compte à rebours
 │   ├── MenuJeu.cs             Nouvelle partie
 │   ├── RappelObjectifs.cs     Rappel périodique des objectifs
-│   └── Environnement/         Portes, ambiance, alarme, fuite de gaz, objets du labo
+│   └── Environnement/         Portes, ambiance, alarme, explosion, gaz, vibrations, objets du labo
 ├── Prefabs/           ZoneDoor_Double, ZoneDoor_Simple
 ├── Scenes/            MainScene (scène du build) + Test/Test_<Nom> (une par membre)
 ├── Materials/, Art/, Audio/
@@ -134,15 +134,16 @@ Détails des branchements : [`docs/environnement/integration.md`](docs/environne
 *À mettre à jour avant la remise.*
 
 - `MainScene` n'est pas encore assemblée : le jeu complet se teste pour l'instant dans les scènes de test.
-- Le joueur peut se cogner au plafond lors des sauts (à corriger).
-- Le volume de l'alarme reste fort pendant toute la partie (à baisser après le début).
-- La salle 3 et la dernière énigme ne sont pas encore définies.
+- La dernière énigme du Labo 2 n'est pas encore définie.
+- Le GameManager ne gère qu'un seul minuteur : le minuteur d'une minute du hall reste à intégrer.
+- Le brouillard du gaz n'apparaît dans le build que si le pavillon est construit dans `MainScene` (menu Escape Lab).
 - Avertissements Unity sans conséquence : Burst bloqué par Windows (Smart App Control), réimport de `OpenXRPackageSettings.asset`.
 
 ## Traçabilité
 
 - Traces de réunions : [`docs/reunions/`](docs/reunions/)
 - Plan du décor et guide d'intégration : [`docs/environnement/`](docs/environnement/)
+- Règles du jeu : [`docs/jeu/regles-du-jeu.md`](docs/jeu/regles-du-jeu.md)
 - Historique des pull requests et revues : onglet **Pull requests**
 - Tâches et jalons : onglets **Issues** et **Projects** du dépôt
 
