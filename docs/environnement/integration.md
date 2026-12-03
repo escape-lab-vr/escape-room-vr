@@ -145,6 +145,8 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 
 Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.
 
+**Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
+
 ## Utilisation de l'IA
 
 Scripts, sons provisoires et documentation produits avec l'aide de Claude (Anthropic), relus et testés par Brunel.
