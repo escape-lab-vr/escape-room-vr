@@ -21,11 +21,13 @@ Parcours : **hall → corridor → Labo 1 → Labo 2 → sortie de secours → p
 | Sortie de secours | mur sud du labo 2 (x = 29) | `PorteSortie` (même nom : le GameManager la trouve toujours) |
 | Console clavier + levier | à côté de la sortie, dans le labo 2 | `Console_Code_Levier`, `Point_Clavier`, `Point_Levier` |
 | Points pour les énigmes du labo 2 | îlot, hotte, paillasse, babillard | `Point_Labo2_Ilot`, `Point_Labo2_Hotte`, `Point_Labo2_Paillasse`, `Point_Labo2_Babillard` |
-| Règles du jeu | hall d'entrée, face au point de départ | `Panneau_Regles` (texte : `docs/jeu/regles-du-jeu.md`) |
+| Entrée principale | 60 cm plus bas que le hall : 4 marches courbes, rampe avec tapis rouge et mains courantes, babillards, banc ; parvis extérieur en contrebas | `Hall_Entree/Marches_Entree`, `Facade_Entree` |
+| Règles du jeu | au centre de l'entrée, avant les marches, face au joueur au départ | `Panneau_Regles` (texte : `docs/jeu/regles-du-jeu.md`) |
+| Plan d'évacuation | mur du hall ; dessiné par le code à partir du vrai plan (porte A, corridor, labo 1, labo 2, sortie, rassemblement) | `Plan_Evacuation` |
 | Dehors | palier, allée, point de rassemblement devant la sortie | `Sortie_Secours`, `Declencheur_Rassemblement` (x = 29) |
 | Pompiers et ambulance | dans la rue, juste devant la sortie | `Camion_Pompiers`, `Ambulance` |
 
-Changements dans le labo 1 : les déchets chimiques sont partis dans le labo 2 (place de la porte) et le tableau périodique est décalé de 20 cm. L'ancienne porte de secours du corridor est maintenant une porte de bureau fermée (`Porte_A104`). Après avoir reconstruit la greybox, relancer **Escape Lab > Clôturer la sortie extérieure** (la clôture suit la nouvelle sortie).
+Changements dans le labo 1 : les déchets chimiques sont partis dans le labo 2 (place de la porte), le tableau périodique est décalé de 20 cm, et l'îlot A est raccourci à l'ouest (passage de 1,3 m devant l'extincteur). L'ancienne porte de secours du corridor est maintenant une porte de bureau fermée (`Porte_A104`). Après avoir reconstruit la greybox, relancer **Escape Lab > Clôturer la sortie extérieure** (la clôture suit la nouvelle sortie).
 
 **À faire par l'équipe :** Allan ajoute `PorteLab2` à la liste des énigmes du GameManager (énigmes du labo 1 → ouvre `PorteLab2` ; énigmes du labo 2 → ouvre `PorteSortie`). Jolin choisit les énigmes du labo 2.
 

@@ -1,47 +1,68 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class MinuteurJeu : MonoBehaviour
 {
     [SerializeField] private TMP_Text texteMinuteur;
     [SerializeField] private float dureeEnSecondes = 600f;
-    [SerializeField] private float delaiAvantDepart = 30f;
+    [SerializeField] private float delaiAvantDepart;
+    [SerializeField] private bool demarrerAuLancement = true;
     [SerializeField] private GameObject panneauFin;
     [SerializeField] private TMP_Text texteResultat;
+
     [SerializeField]
     private GameObject[] commandesDeplacement =
         System.Array.Empty<GameObject>();
+
     [SerializeField] private TMP_Text texteAnnonceChrono;
     [SerializeField] private GameObject fondAnnonceChrono;
     [SerializeField] private GameObject fondMinuteur;
 
     private const float DureeAnnonce = 6f;
 
+    public UnityEvent OnTempsEcoule = new UnityEvent();
+
+    public bool EstEnCours { get; private set; }
+    public float TempsRestant => tempsRestant;
+    public float DureeEnSecondes => dureeEnSecondes;
+
     private float tempsRestant;
     private float delaiRestant;
     private float dureeAnnonceRestante;
     private bool partieTerminee;
+    private bool lectureAvantDemarrageAuto;
+
+    private void Awake()
+    {
+        tempsRestant = Mathf.Max(0f, dureeEnSecondes);
+        PreparerTexte(texteMinuteur);
+        PreparerTexte(texteAnnonceChrono);
+    }
 
     private void Start()
     {
-        tempsRestant = Mathf.Max(0f, dureeEnSecondes);
-        delaiRestant = Mathf.Max(0f, delaiAvantDepart);
+        // Le GameManager peut appeler Demarrer avant le Start du minuteur.
+        if (EstEnCours || partieTerminee)
+            return;
 
-        PreparerTexte(texteMinuteur);
-        PreparerTexte(texteAnnonceChrono);
         AfficherTemps();
-        AfficherChrono(delaiRestant <= 0f);
+        AfficherChrono(false);
+        MasquerAnnonce();
+
+        delaiRestant = Mathf.Max(0f, delaiAvantDepart);
+        lectureAvantDemarrageAuto = demarrerAuLancement && delaiRestant > 0f;
 
         if (delaiRestant > 0f)
         {
             int secondesLecture = Mathf.CeilToInt(delaiRestant);
             AfficherAnnonce(
-                $"Lis le panneau à ta droite.\n" +
-                $"Départ du chrono dans {secondesLecture} s.");
+                $"Lis le panneau à ta droite. Tu as {secondesLecture} s pour lire les consignes.",
+                delaiRestant);
         }
-        else
+        else if (demarrerAuLancement)
         {
-            AnnoncerDepartChrono();
+            Demarrer();
         }
     }
 
@@ -51,16 +72,14 @@ public class MinuteurJeu : MonoBehaviour
             return;
 
         float tempsEcoule = Time.deltaTime;
-
         if (dureeAnnonceRestante > 0f)
         {
             dureeAnnonceRestante -= tempsEcoule;
-
             if (dureeAnnonceRestante <= 0f)
                 MasquerAnnonce();
         }
 
-        if (delaiRestant > 0f)
+        if (lectureAvantDemarrageAuto)
         {
             float tempsUtilise = Mathf.Min(delaiRestant, tempsEcoule);
             delaiRestant -= tempsUtilise;
@@ -69,20 +88,56 @@ public class MinuteurJeu : MonoBehaviour
             if (delaiRestant > 0f)
                 return;
 
-            AfficherChrono(true);
-            AnnoncerDepartChrono();
+            Demarrer();
         }
+
+        if (!EstEnCours)
+            return;
 
         tempsRestant = Mathf.Max(0f, tempsRestant - tempsEcoule);
         AfficherTemps();
 
         if (tempsRestant <= 0f)
-            AfficherFin("Défaite — Temps écoulé !");
+        {
+            Arreter();
+            OnTempsEcoule?.Invoke();
+            AfficherDefaite();
+        }
+    }
+
+    public void Demarrer()
+    {
+        if (partieTerminee)
+            return;
+
+        lectureAvantDemarrageAuto = false;
+        tempsRestant = Mathf.Max(0f, dureeEnSecondes);
+        EstEnCours = true;
+        AfficherTemps();
+        AfficherChrono(true);
+        AnnoncerDepartChrono();
+    }
+
+    public void Arreter()
+    {
+        EstEnCours = false;
+        lectureAvantDemarrageAuto = false;
+    }
+
+    public void DesactiverDemarrageAuto()
+    {
+        demarrerAuLancement = false;
+        lectureAvantDemarrageAuto = false;
     }
 
     public void AfficherVictoire()
     {
         AfficherFin("Victoire — Évacuation réussie !");
+    }
+
+    public void AfficherDefaite()
+    {
+        AfficherFin("Défaite — Temps écoulé !");
     }
 
     public void Quitter()
@@ -100,6 +155,7 @@ public class MinuteurJeu : MonoBehaviour
             return;
 
         partieTerminee = true;
+        Arreter();
         MasquerAnnonce();
         AfficherChrono(false);
 
@@ -135,17 +191,17 @@ public class MinuteurJeu : MonoBehaviour
             duree = $"{secondes / 60} min {secondes % 60} s";
         }
 
-        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.");
+        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.", DureeAnnonce);
     }
 
-    private void AfficherAnnonce(string message)
+    private void AfficherAnnonce(string message, float duree)
     {
         if (texteAnnonceChrono == null)
             return;
 
         texteAnnonceChrono.text = message;
         texteAnnonceChrono.enabled = true;
-        dureeAnnonceRestante = DureeAnnonce;
+        dureeAnnonceRestante = duree;
 
         if (fondAnnonceChrono != null)
             fondAnnonceChrono.SetActive(true);

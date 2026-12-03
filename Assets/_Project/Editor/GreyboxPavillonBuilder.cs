@@ -52,6 +52,11 @@ public static class GreyboxPavillonBuilder
     // Hall d'entrée (rectangle au nord du rond) avec les 4 portes vitrées
     const float VestHalfW = 5.5f;
     const float VestEnd = 12f;
+    // Entrée principale en contrebas (comme le vrai pavillon) : 4 marches courbes de 15 cm montent vers le hall
+    const float Y_Entree = -0.6f;
+    const float MarcheH = 0.15f, MarcheP = 0.3f;
+    const float RampeXMin = -5.4f, RampeXMax = -4.3f;      // rampe d'accès (tapis rouge) le long du mur ouest
+    static readonly Vector3 DepartJoueur = new Vector3(0f, Y_Entree, 11.5f);
     const int VestFirstSeg = 4, VestLastSeg = 8; // segments du mur rond retirés au rez-de-chaussée
 
     const int N = 24; // segments du mur rond (15° chacun)
@@ -196,11 +201,9 @@ public static class GreyboxPavillonBuilder
         Vector3 dB = Dir(135f);
         Babillard("Babillard", hall, dB * (HallR - 0.12f) + Vector3.up * 1.5f, Quaternion.LookRotation(dB), 1.6f, 1.0f);
         Vector3 dP = Dir(45f);
-        // Plan d'évacuation (grand format, cadre en aluminium) : vrai plan du rez-de-chaussée du pavillon
-        Box("Plan_Evacuation_Cadre", hall, dP * (HallR - 0.11f) + Vector3.up * 1.5f, new Vector3(1.04f, 0.8f, 0.02f),
-            Mat("Aluminium", new Color(0.80f, 0.81f, 0.82f), 0.7f), collider: false, rot: Quaternion.LookRotation(dP));
-        Box("Plan_Evacuation", hall, dP * (HallR - 0.125f) + Vector3.up * 1.5f, new Vector3(0.98f, 0.735f, 0.01f),
-            TexMat("Plan_Evacuation", 0.98f, 0.735f), collider: false, rot: Quaternion.LookRotation(dP));
+        // Plan d'évacuation (grand format, cadre en aluminium) : dessiné à partir du vrai plan du pavillon (hall, porte A,
+        // corridor, labo 1, labo 2, sortie de secours, point de rassemblement), orienté dans le sens où on le regarde
+        PlanEvacuation(hall, dP * (HallR - 0.17f) + Vector3.up * 1.55f, dP);
 
         // Mobilier : fauteuils rouges, bacs de recyclage, fontaine d'eau (comme dans le vrai hall)
         var mob = Group("Mobilier", hall, Vector3.zero);
@@ -229,7 +232,7 @@ public static class GreyboxPavillonBuilder
 
         // Points pour l'équipe (objets vides)
         var pts = Group("Points", hall, Vector3.zero);
-        Point("Point_Depart_Joueur", pts, new Vector3(0f, 0f, 10.5f), 180f);
+        Point("Point_Depart_Joueur", pts, DepartJoueur, 180f);
         Point("Point_Tiroir_Comptoir", pts, new Vector3(8.25f, 0.85f, -1.45f)); // comptoir à droite de la porte A
         Point("Point_Indice_Babillard", pts, dB * (HallR - 0.2f) + Vector3.up * 1.5f);
         Point("Point_LecteurCarte_PorteA", pts, Dir(350f) * (HallR - 0.14f) + Vector3.up * 1.2f);
@@ -249,36 +252,40 @@ public static class GreyboxPavillonBuilder
         var vest = Group("Hall_Entree", hall, Vector3.zero);
         float zStart = Mathf.Sqrt(HallR * HallR - VestHalfW * VestHalfW);
         float vDepth = VestEnd - zStart;
-        Box("Sol_Entree", vest, new Vector3(0f, -Dalle / 2f, (zStart + VestEnd) / 2f - 0.5f),
+        // Sol de l'entrée, 60 cm plus bas que le hall (il passe sous la dalle du hall)
+        Box("Sol_Entree", vest, new Vector3(0f, Y_Entree - Dalle / 2f, (zStart + VestEnd) / 2f - 0.5f),
             new Vector3(VestHalfW * 2f, Dalle, vDepth + 1f), Terrazzo);
+        float hMur = HallH - Y_Entree;
         foreach (float sx in new[] { 1f, -1f })
-        {
-            Box(sx > 0 ? "Mur_Est" : "Mur_Ouest", vest, new Vector3(sx * VestHalfW, HallH / 2f, zStart + vDepth / 2f),
-                new Vector3(0.2f, HallH, vDepth), MurHall);
-            Box(sx > 0 ? "Plinthe_Est" : "Plinthe_Ouest", vest, new Vector3(sx * (VestHalfW - 0.11f), 0.05f, zStart + vDepth / 2f),
-                new Vector3(0.02f, 0.1f, vDepth), Plinthe, collider: false);
-        }
+            Box(sx > 0 ? "Mur_Est" : "Mur_Ouest", vest, new Vector3(sx * VestHalfW, (HallH + Y_Entree) / 2f, zStart + vDepth / 2f),
+                new Vector3(0.2f, hMur, vDepth), MurHall);
+        float zBasMarches = Mathf.Sqrt(Mathf.Pow(HallR + 0.05f + 3f * MarcheP, 2f) - Mathf.Pow(VestHalfW - 0.1f, 2f));
+        Box("Plinthe_Est", vest, new Vector3(VestHalfW - 0.11f, Y_Entree + 0.05f, (zBasMarches + VestEnd) / 2f),
+            new Vector3(0.02f, 0.1f, VestEnd - zBasMarches), Plinthe, collider: false);
+        BuildMarchesEntree(vest, zStart);
         // Mur du fond : 4 portes vitrées de 1,5 m (verrouillées), murs pleins de chaque côté
         const float glassW = 6f;
         float side = VestHalfW - glassW / 2f;
         foreach (float sx in new[] { 1f, -1f })
-            Box(sx > 0 ? "Mur_Fond_Est" : "Mur_Fond_Ouest", vest, new Vector3(sx * (glassW / 2f + side / 2f), HallH / 2f, VestEnd),
-                new Vector3(side, HallH, 0.2f), MurHall);
-        Box("Linteau_Entree", vest, new Vector3(0f, (2.5f + HallH) / 2f, VestEnd), new Vector3(glassW, HallH - 2.5f, 0.2f), MurHall);
-        // Façade d'entrée en aluminium : 4 portes vitrées (verrouillées) avec imposte au-dessus, comme sur les photos
+            Box(sx > 0 ? "Mur_Fond_Est" : "Mur_Fond_Ouest", vest, new Vector3(sx * (glassW / 2f + side / 2f), (HallH + Y_Entree) / 2f, VestEnd),
+                new Vector3(side, hMur, 0.2f), MurHall);
+        Box("Linteau_Entree", vest, new Vector3(0f, (2.5f + Y_Entree + HallH) / 2f, VestEnd), new Vector3(glassW, HallH - 2.5f - Y_Entree, 0.2f), MurHall);
+        // Façade d'entrée en aluminium : 4 portes vitrées (verrouillées) avec imposte au-dessus, comme sur les photos.
+        // Elle est posée au niveau bas de l'entrée.
+        var facade = Group("Facade_Entree", vest, new Vector3(0f, Y_Entree, 0f));
         var alu = Mat("Aluminium_Anodise", new Color(0.55f, 0.56f, 0.57f), 0.6f);
         for (int i = 0; i <= 4; i++)
-            Box($"Meneau_{i}", vest, new Vector3(-glassW / 2f + 1.5f * i, 1.25f, VestEnd), new Vector3(0.1f, 2.5f, 0.16f), alu);
-        Box("Traverse_Imposte", vest, new Vector3(0f, 2.2f, VestEnd), new Vector3(glassW, 0.1f, 0.16f), alu, collider: false);
-        Box("Traverse_Tete", vest, new Vector3(0f, 2.47f, VestEnd), new Vector3(glassW + 0.1f, 0.06f, 0.2f), alu, collider: false);
+            Box($"Meneau_{i}", facade, new Vector3(-glassW / 2f + 1.5f * i, 1.25f, VestEnd), new Vector3(0.1f, 2.5f, 0.16f), alu);
+        Box("Traverse_Imposte", facade, new Vector3(0f, 2.2f, VestEnd), new Vector3(glassW, 0.1f, 0.16f), alu, collider: false);
+        Box("Traverse_Tete", facade, new Vector3(0f, 2.47f, VestEnd), new Vector3(glassW + 0.1f, 0.06f, 0.2f), alu, collider: false);
         // Cadre périphérique : la façade s'emboîte exactement dans l'ouverture du mur (aucun jour)
         foreach (float sx in new[] { -1f, 1f })
-            Box(sx < 0 ? "Cadre_Facade_G" : "Cadre_Facade_D", vest, new Vector3(sx * (glassW / 2f + 0.02f), 1.25f, VestEnd), new Vector3(0.06f, 2.5f, 0.22f), alu, collider: false);
-        Box("Seuil_Entree", vest, new Vector3(0f, 0.008f, VestEnd), new Vector3(glassW, 0.016f, 0.3f), alu, collider: false);
+            Box(sx < 0 ? "Cadre_Facade_G" : "Cadre_Facade_D", facade, new Vector3(sx * (glassW / 2f + 0.02f), 1.25f, VestEnd), new Vector3(0.06f, 2.5f, 0.22f), alu, collider: false);
+        Box("Seuil_Entree", facade, new Vector3(0f, 0.008f, VestEnd), new Vector3(glassW, 0.016f, 0.3f), alu, collider: false);
         for (int i = 0; i < 4; i++)
         {
             float x = -glassW / 2f + 0.75f + 1.5f * i;
-            var p = Group($"Porte_Entree_{i + 1}", vest, new Vector3(x, 0f, VestEnd));
+            var p = Group($"Porte_Entree_{i + 1}", facade, new Vector3(x, 0f, VestEnd));
             const float lw = 1.396f, lh = 2.15f;
             // Vitrage pleine hauteur (bloque la sortie) + imposte vitrée
             Box("Vitre", p, new Vector3(0f, lh / 2f, 0f), new Vector3(lw - 0.1f, lh - 0.1f, 0.012f), Verre);
@@ -301,24 +308,317 @@ public static class GreyboxPavillonBuilder
                  new Vector2(0.3f, 0.07f), new Color(0.9f, 0.9f, 0.9f), null);
         }
 
-        // Panneau « Règles du jeu » sur pied, face au point de départ du joueur (lisible dès le début)
-        {
-            Vector3 pReg = new Vector3(-2.0f, 0f, 9.1f);
-            var reg = Group("Panneau_Regles", vest, pReg);
-            reg.localRotation = Quaternion.LookRotation(pReg - new Vector3(0f, 0f, 10.5f)); // z local : du joueur vers le panneau
-            var fondReg = Mat("Panneau_Regles_Fond", new Color(0.10f, 0.14f, 0.22f), 0.4f);
-            foreach (float px in new[] { -0.55f, 0.55f })
-                Box("Pied", reg, new Vector3(px, 0.55f, 0.02f), new Vector3(0.05f, 1.1f, 0.05f), Metal);
-            Box("Socle", reg, new Vector3(0f, 0.02f, 0.02f), new Vector3(1.3f, 0.04f, 0.35f), Metal);
-            Box("Cadre", reg, new Vector3(0f, 1.45f, 0.03f), new Vector3(1.24f, 1.5f, 0.04f), alu);
-            Box("Fond", reg, new Vector3(0f, 1.45f, 0.005f), new Vector3(1.18f, 1.44f, 0.01f), fondReg, collider: false);
-            Sign("Titre_Regles", reg, "RÈGLES DU JEU", new Vector3(0f, 2.06f, -0.002f), Quaternion.identity,
-                 new Vector2(1.05f, 0.14f), new Color(1f, 0.82f, 0.1f), null);
-            Sign("Texte_Regles", reg, ReglesDuJeu, new Vector3(0f, 1.38f, -0.002f), Quaternion.identity,
-                 new Vector2(1.08f, 1.15f), Color.white, null, TextAlignmentOptions.TopLeft, false, 0.9f);
-        }
+        // Panneau « Règles du jeu » sur chevalet, au centre, avant les marches : c'est la première chose que le joueur voit
+        PanneauRegles(vest, new Vector3(0f, Y_Entree, 10.4f));
+
         Box("Plafond_Entree", plafonds, new Vector3(0f, HallH + 0.025f, (zStart + VestEnd) / 2f - 0.5f),
             new Vector3(VestHalfW * 2f, 0.05f, vDepth + 1f), Platre, collider: false);
+    }
+
+    // ------------------------------------------------------------------ PLAN D'ÉVACUATION (dessiné par le code, toujours à jour)
+    // Le plan suit les vraies positions du décor : si on déplace une salle dans le builder, le plan suit.
+    // « regard » = direction dans laquelle on regarde le plan (vers le mur) : le haut du plan est devant soi.
+    static void PlanEvacuation(Transform parent, Vector3 pos, Vector3 regard)
+    {
+        const float W = 1.3f, H = 0.95f;
+        regard.y = 0f; regard.Normalize();
+        var droite = new Vector3(regard.z, 0f, -regard.x);          // droite du lecteur
+        var g = Group("Plan_Evacuation", parent, pos);
+        g.localRotation = Quaternion.LookRotation(regard);          // x local = droite, y local = haut, z local = vers le mur
+
+        var alu = Mat("Aluminium", new Color(0.80f, 0.81f, 0.82f), 0.7f);
+        var papier = Mat("Plan_Papier", new Color(0.97f, 0.97f, 0.95f), 0.15f);
+        var vert = Mat("Plan_Vert", new Color(0.05f, 0.52f, 0.25f), 0.3f);
+        var vertVif = Mat("Plan_Vert_Vif", new Color(0.10f, 0.70f, 0.32f), 0.3f);
+        var traitM = Mat("Plan_Trait", new Color(0.18f, 0.18f, 0.20f), 0.2f);
+        var pieceM = Mat("Plan_Piece", new Color(0.91f, 0.90f, 0.86f), 0.2f);
+        var laboM = Mat("Plan_Labo", new Color(0.84f, 0.91f, 0.97f), 0.2f);
+        var fermeM = Mat("Plan_Ferme", new Color(0.74f, 0.74f, 0.74f), 0.2f);
+        var rougeM = Mat("Plan_Rouge", new Color(0.85f, 0.12f, 0.10f), 0.3f);
+        var texte = new Color(0.12f, 0.12f, 0.14f);
+
+        Box("Cadre", g, new Vector3(0f, 0f, 0.012f), new Vector3(W + 0.06f, H + 0.06f, 0.02f), alu, collider: false);
+        Box("Papier", g, new Vector3(0f, 0f, 0.002f), new Vector3(W, H, 0.004f), papier, collider: false);
+        Box("Bandeau", g, new Vector3(0f, H / 2f - 0.06f, -0.001f), new Vector3(W, 0.12f, 0.002f), vert, collider: false);
+        Sign("Titre", g, "PLAN D'ÉVACUATION", new Vector3(-0.22f, H / 2f - 0.06f, 0.008f), Quaternion.identity, new Vector2(0.8f, 0.09f),
+             Color.white, null, TextAlignmentOptions.Left, true, 0.9f);
+        Sign("Sous_Titre", g, "Pavillon des sciences · rez-de-chaussée\nPlan orienté dans le sens où vous regardez", new Vector3(0.4f, H / 2f - 0.06f, 0.008f),
+             Quaternion.identity, new Vector2(0.45f, 0.08f), Color.white, null, TextAlignmentOptions.Right, false, 0.3f);
+        Box("Bandeau_Urgence", g, new Vector3(0f, -H / 2f + 0.035f, -0.001f), new Vector3(W, 0.07f, 0.002f), rougeM, collider: false);
+        Sign("Urgence", g, "EN CAS D'URGENCE : 911", new Vector3(0f, -H / 2f + 0.035f, 0.008f), Quaternion.identity, new Vector2(1.2f, 0.055f),
+             Color.white, null, TextAlignmentOptions.Center, true, 0.5f);
+
+        // Zone du dessin (à gauche) ; légende (à droite)
+        float mapW = W - 0.42f, mapH = H - 0.24f;
+        float mx = -W / 2f + 0.03f + mapW / 2f, my = (-H / 2f + 0.07f + H / 2f - 0.12f) / 2f;
+        var cles = new List<Vector3> { new Vector3(-HallR, 0f, -HallR), new Vector3(HallR, 0f, HallR), new Vector3(-VestHalfW, 0f, VestEnd),
+            new Vector3(VestHalfW, 0f, VestEnd), new Vector3(Labo2Origin.x + Labo2W, 0f, 10.2f), new Vector3(Labo2Origin.x + Labo2W, 0f, -1.2f),
+            new Vector3(SortieX, 0f, -9f), new Vector3(-13f, 0f, 0f), Dir(225f) * 13f, Dir(315f) * 13f };
+        float uMin = float.MaxValue, uMax = float.MinValue, vMin = float.MaxValue, vMax = float.MinValue;
+        foreach (var c in cles)
+        {
+            float u = Vector3.Dot(c, droite), v = Vector3.Dot(c, regard);
+            uMin = Mathf.Min(uMin, u); uMax = Mathf.Max(uMax, u); vMin = Mathf.Min(vMin, v); vMax = Mathf.Max(vMax, v);
+        }
+        float sc = Mathf.Min(mapW / (uMax - uMin), mapH / (vMax - vMin));
+        float uc = (uMin + uMax) / 2f, vc = (vMin + vMax) / 2f;
+        System.Func<Vector3, float, Vector3> P = (w, z) => new Vector3(mx + (Vector3.Dot(w, droite) - uc) * sc, my + (Vector3.Dot(w, regard) - vc) * sc, z);
+        System.Func<Vector3, float> Ang = d => Mathf.Atan2(Vector3.Dot(d, regard), Vector3.Dot(d, droite)) * Mathf.Rad2Deg;
+        // Rectangle orienté : centre (monde), direction de la longueur (monde), longueur et largeur (m), avec un contour
+        System.Action<string, Vector3, Vector3, float, float, Material> Piece = (nom, c, d, lg, la, m) =>
+        {
+            var rot = Quaternion.Euler(0f, 0f, Ang(d));
+            Box(nom + "_Contour", g, P(c, -0.002f), new Vector3(lg * sc + 0.006f, la * sc + 0.006f, 0.001f), traitM, collider: false, rot: rot);
+            Box(nom, g, P(c, -0.003f), new Vector3(lg * sc, la * sc, 0.001f), m, collider: false, rot: rot);
+        };
+        System.Action<string, string, Vector3, float, float, float> Etiquette = (nom, txt, c, lg, ht, taille) =>
+            Sign(nom, g, txt, P(c, 0.006f), Quaternion.identity, new Vector2(lg, ht), texte, null, TextAlignmentOptions.Center, true, taille);
+        System.Action<string, Vector3, float, Material, float> Rond = (nom, c, diam, m, z) =>
+        {
+            var d = Disc(nom, g, P(c, z), diam, 0.001f, m, false);
+            d.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        };
+
+        // Bâtiment
+        Rond("Hall_Contour", Vector3.zero, (HallR + 0.05f) * 2f * sc + 0.006f, traitM, -0.002f);
+        Rond("Hall", Vector3.zero, (HallR + 0.05f) * 2f * sc, pieceM, -0.003f);
+        Rond("Puits", Vector3.zero, PuitsR * 2f * sc, fermeM, -0.004f);
+        Etiquette("Txt_Escalier", "Escalier\n(fermé)", Vector3.zero, 0.08f, 0.04f, 0.18f);
+        Etiquette("Txt_Hall", "HALL", new Vector3(0f, 0f, -6f), 0.1f, 0.035f, 0.26f);
+        Piece("Entree", new Vector3(0f, 0f, (7.1f + VestEnd) / 2f), Vector3.right, VestHalfW * 2f, VestEnd - 7.1f, pieceM);
+        Etiquette("Txt_Entree", "Entrée principale\n(verrouillée)", new Vector3(0f, 0f, 10.4f), 0.14f, 0.045f, 0.2f);
+        foreach (var porte in Portes)
+        {
+            if (porte.lettre == "A") continue;
+            Piece("Aile_" + porte.lettre, Dir(porte.angle) * 11.2f, Dir(porte.angle), 4.4f, 2.6f, fermeM);
+            Etiquette("Txt_Aile_" + porte.lettre, porte.lettre + "\nfermé", Dir(porte.angle) * 11.2f, 0.06f, 0.04f, 0.18f);
+        }
+        Piece("Corridor", new Vector3((HallR + 24f) / 2f, 0f, 0f), Vector3.right, 24f - HallR, 2.4f, pieceM);
+        Etiquette("Txt_Porte_A", "A", Dir(0f) * (HallR - 0.9f), 0.03f, 0.03f, 0.3f);
+        Piece("Labo_1", LabOrigin + new Vector3(6f, 0f, 4.5f), Vector3.right, 12f, 9f, laboM);
+        Etiquette("Txt_Labo_1", "LABO 1\nA-111", LabOrigin + new Vector3(6f, 0f, 4.5f), 0.12f, 0.06f, 0.3f);
+        Piece("Labo_2", Labo2Origin + new Vector3(Labo2W / 2f, 0f, 4.5f), Vector3.right, Labo2W, 9f, laboM);
+        Etiquette("Txt_Labo_2", "LABO 2\nA-113", Labo2Origin + new Vector3(Labo2W * 0.78f, 0f, 4.5f), 0.12f, 0.06f, 0.3f);
+        // Sortie de secours et point de rassemblement
+        Piece("Sortie", new Vector3(SortieX, 0f, LabOrigin.z), Vector3.right, 2.2f, 0.8f, vertVif);
+        Etiquette("Txt_Sortie", "SORTIE", new Vector3(SortieX + 3.8f, 0f, -0.6f), 0.09f, 0.03f, 0.22f);
+        Rond("Rassemblement", new Vector3(SortieX, 0f, -7.4f), 2.6f * sc, vert, -0.004f);
+        Etiquette("Txt_Rassemblement", "Point de\nrassemblement", new Vector3(SortieX + 5.5f, 0f, -7.4f), 0.13f, 0.045f, 0.2f);
+        // Extincteurs
+        foreach (var ex in new[] { LabOrigin + new Vector3(0.3f, 0f, 2.5f), Labo2Origin + new Vector3(0.3f, 0f, 2.6f), new Vector3(22.6f, 0f, 0.9f) })
+            Box("Extincteur", g, P(ex, -0.005f), new Vector3(0.018f, 0.018f, 0.001f), rougeM, collider: false);
+        // Chemin d'évacuation : ici -> porte A -> corridor -> labo 1 -> labo 2 -> sortie -> rassemblement
+        Vector3 ici = pos; ici.y = 0f;
+        var chemin = new[] { ici, new Vector3(HallR - 1.5f, 0f, 0f), new Vector3(LabOrigin.x + 1.5f, 0f, 0f), LabOrigin + new Vector3(1.5f, 0f, 0f),
+            LabOrigin + new Vector3(1.5f, 0f, PorteLab2Z), Labo2Origin + new Vector3(0f, 0f, PorteLab2Z), new Vector3(SortieX, 0f, LabOrigin.z + PorteLab2Z),
+            new Vector3(SortieX, 0f, LabOrigin.z), new Vector3(SortieX, 0f, -6.1f) };
+        for (int i = 0; i < chemin.Length - 1; i++)
+        {
+            Vector3 a = P(chemin[i], -0.005f), b = P(chemin[i + 1], -0.005f);
+            Vector3 d = b - a;
+            Box($"Chemin_{i}", g, (a + b) / 2f, new Vector3(d.magnitude + 0.008f, 0.009f, 0.001f), vertVif, collider: false,
+                rot: Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg));
+        }
+        // Flèches le long du chemin
+        for (int i = 1; i < chemin.Length - 1; i += 2)
+        {
+            Vector3 a = P(chemin[i], -0.006f), b = P(chemin[i + 1], -0.006f), m = (a + b) / 2f;
+            float ang = Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
+            foreach (float cote in new[] { 145f, -145f })
+            {
+                float ar = (ang + cote) * Mathf.Deg2Rad;
+                Box($"Fleche_{i}", g, m + new Vector3(Mathf.Cos(ar), Mathf.Sin(ar), 0f) * 0.012f, new Vector3(0.026f, 0.007f, 0.001f), vert, collider: false,
+                    rot: Quaternion.Euler(0f, 0f, ang + cote));
+            }
+        }
+        Rond("Vous_Etes_Ici", ici, 0.035f, rougeM, -0.007f);
+        Sign("Txt_Vous_Etes_Ici", g, "VOUS ÊTES ICI", P(ici, 0.006f) + new Vector3(0f, -0.035f, 0f), Quaternion.identity, new Vector2(0.14f, 0.03f),
+             new Color(0.8f, 0.1f, 0.08f), null, TextAlignmentOptions.Center, true, 0.24f);
+
+        // Légende
+        float lx = W / 2f - 0.37f, ly = H / 2f - 0.16f;
+        Sign("Legende_Titre", g, "LÉGENDE", new Vector3(lx + 0.17f, ly, 0.008f), Quaternion.identity, new Vector2(0.32f, 0.04f), texte, null,
+             TextAlignmentOptions.Left, true, 0.34f);
+        var legende = new (string txt, Material m, bool rond)[] { ("Vous êtes ici", rougeM, true), ("Chemin d'évacuation", vertVif, false),
+            ("Sortie de secours", vertVif, false), ("Extincteur", rougeM, false), ("Point de rassemblement", vert, true), ("Zone fermée", fermeM, false) };
+        for (int i = 0; i < legende.Length; i++)
+        {
+            float y = ly - 0.055f - i * 0.045f;
+            if (legende[i].rond)
+            {
+                var d = Disc($"Legende_Symbole_{i}", g, new Vector3(lx + 0.02f, y, -0.003f), 0.028f, 0.001f, legende[i].m, false);
+                d.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+            else
+                Box($"Legende_Symbole_{i}", g, new Vector3(lx + 0.02f, y, -0.003f), i == 1 ? new Vector3(0.04f, 0.009f, 0.001f) : new Vector3(0.026f, 0.026f, 0.001f),
+                    legende[i].m, collider: false);
+            Sign($"Legende_{i}", g, legende[i].txt, new Vector3(lx + 0.2f, y, 0.008f), Quaternion.identity, new Vector2(0.28f, 0.035f), texte, null,
+                 TextAlignmentOptions.Left, false, 0.26f);
+        }
+        Sign("Consignes", g, "<b>EN CAS D'ALARME :</b>\n1. Gardez votre calme.\n2. Suivez le chemin vert.\n3. N'utilisez pas l'ascenseur.\n4. Rendez-vous au point\n    de rassemblement.",
+             new Vector3(lx + 0.17f, -0.17f, 0.008f), Quaternion.identity, new Vector2(0.33f, 0.24f), texte, null, TextAlignmentOptions.TopLeft, false, 0.28f);
+    }
+
+    // ------------------------------------------------------------------ MARCHES DE L'ENTRÉE (photos de l'entrée principale)
+    // L'entrée est 60 cm plus bas que le hall. 4 marches courbes (concentriques au hall rond) montent vers le hall,
+    // avec un nez de marche en carreau clair. À l'ouest : rampe d'accès avec tapis rouge, muret carrelé et mains courantes noires.
+    // Babillards en liège de chaque côté, banc en bois, déclencheur manuel d'alarme incendie.
+    static void BuildMarchesEntree(Transform vest, float zStart)
+    {
+        var g = Group("Marches_Entree", vest, Vector3.zero);
+        var nez = Mat("Nez_Marche", new Color(0.80f, 0.79f, 0.76f), 0.55f);
+        float r0 = HallR + 0.05f;                                   // bord de la dalle du hall
+        float xMin = RampeXMax + 0.12f, xMax = VestHalfW - 0.1f;    // entre le muret de la rampe et le mur est
+
+        // 3 girons (+ le sol de l'entrée) = 4 contremarches de 15 cm
+        for (int k = 0; k < 3; k++)
+        {
+            float rIn = r0 + MarcheP * k, rOut = rIn + MarcheP, yTop = -MarcheH * (k + 1);
+            float a0 = Mathf.Asin(xMin / rIn), a1 = Mathf.Asin(xMax / rIn);
+            int n = Mathf.Max(8, Mathf.CeilToInt((a1 - a0) * Mathf.Rad2Deg / 2.5f));
+            float da = (a1 - a0) / n, hBloc = yTop - Y_Entree;
+            for (int i = 0; i < n; i++)
+            {
+                float a = a0 + da * (i + 0.5f);
+                var radial = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Box($"Marche_{k}_{i}", g, radial * ((rIn + rOut) / 2f) + Vector3.up * (Y_Entree + hBloc / 2f),
+                    new Vector3(2f * rOut * Mathf.Sin(da / 2f) + 0.01f, hBloc, MarcheP), Terrazzo, rot: Quaternion.Euler(0f, a * Mathf.Rad2Deg, 0f));
+            }
+        }
+        // Nez de marche clairs au bord de chaque niveau (bord du hall, puis bord de chaque giron)
+        for (int k = 0; k < 4; k++)
+        {
+            float rN = r0 + MarcheP * k, yN = -MarcheH * k;
+            float a0 = Mathf.Asin(xMin / rN), a1 = Mathf.Asin(xMax / rN);
+            int n = Mathf.Max(8, Mathf.CeilToInt((a1 - a0) * Mathf.Rad2Deg / 2.5f));
+            float da = (a1 - a0) / n;
+            for (int i = 0; i < n; i++)
+            {
+                float a = a0 + da * (i + 0.5f);
+                var radial = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Box($"Nez_{k}_{i}", g, radial * (rN - 0.05f) + Vector3.up * (yN + 0.002f),
+                    new Vector3(2f * rN * Mathf.Sin(da / 2f) + 0.01f, 0.004f, 0.1f), nez, collider: false, rot: Quaternion.Euler(0f, a * Mathf.Rad2Deg, 0f));
+            }
+        }
+
+        // Rampe d'accès le long du mur ouest : palier au niveau du hall, puis pente jusqu'au sol de l'entrée
+        var tapis = Mat("Tapis_Rouge", new Color(0.55f, 0.07f, 0.07f), 0.1f);
+        var carreau = Mat("Carreau_Beige", new Color(0.88f, 0.84f, 0.70f), 0.4f);
+        float xR = (RampeXMin + RampeXMax) / 2f, lR = RampeXMax - RampeXMin;
+        const float zHaut = 8.0f, zBas = 11.4f;
+        Box("Palier_Rampe", g, new Vector3(xR, -Dalle / 2f, (zStart - 0.2f + zHaut) / 2f), new Vector3(lR, Dalle, zHaut - zStart + 0.2f), Terrazzo);
+        float dz = zBas - zHaut, dy = -Y_Entree;
+        float L = Mathf.Sqrt(dz * dz + dy * dy);
+        var rotR = Quaternion.Euler(Mathf.Atan2(dy, dz) * Mathf.Rad2Deg, 0f, 0f);   // la pente descend vers les portes
+        var milieu = new Vector3(xR, Y_Entree / 2f, (zHaut + zBas) / 2f);
+        var normale = rotR * Vector3.up;
+        Box("Rampe_Acces", g, milieu - normale * 0.06f, new Vector3(lR, 0.12f, L + 0.02f), Terrazzo, rot: rotR);
+        Box("Tapis_Rampe", g, milieu + normale * 0.004f, new Vector3(lR - 0.12f, 0.008f, L - 0.1f), tapis, collider: false, rot: rotR);
+        Box("Tapis_Palier", g, new Vector3(xR, 0.004f, (7.7f + zHaut) / 2f), new Vector3(lR - 0.12f, 0.008f, zHaut - 7.7f), tapis, collider: false);
+        Box("Main_Courante_Murale", g, milieu + normale * 0.9f + Vector3.right * (RampeXMin - xR + 0.08f), new Vector3(0.045f, 0.045f, L),
+            Rampe, collider: false, rot: rotR);
+        // Muret carrelé entre la rampe et les marches, avec main courante noire
+        float xM = RampeXMax + 0.06f, zM0 = Mathf.Sqrt(r0 * r0 - xM * xM);
+        Box("Muret_Rampe", g, new Vector3(xM, (Y_Entree + 0.05f) / 2f, (zM0 + zBas) / 2f), new Vector3(0.12f, 0.05f - Y_Entree, zBas - zM0), carreau);
+        Box("Couvertine", g, new Vector3(xM, 0.06f, (zM0 + zBas) / 2f), new Vector3(0.16f, 0.02f, zBas - zM0), Granit, collider: false);
+        for (float z = zM0 + 0.2f; z <= zBas; z += 1.1f)
+            Box("Poteau_Rampe", g, new Vector3(xM, 0.5f, z), new Vector3(0.04f, 0.9f, 0.04f), Rampe);
+        Box("Main_Courante_Muret", g, new Vector3(xM, 0.95f, (zM0 + zBas) / 2f), new Vector3(0.05f, 0.05f, zBas - zM0), Rampe);
+
+        // Babillards, banc et déclencheur manuel d'alarme (comme sur les photos)
+        Babillard("Babillard_Entree_Ouest", g, new Vector3(-VestHalfW + 0.115f, 1.2f, 10.2f), Quaternion.LookRotation(Vector3.left), 1.5f, 0.95f);
+        Babillard("Babillard_Entree_Est", g, new Vector3(VestHalfW - 0.115f, 0.95f, 9.6f), Quaternion.LookRotation(Vector3.right), 1.3f, 0.9f);
+        var banc = Group("Banc", g, new Vector3(4.85f, Y_Entree, 10.95f));
+        var blancBanc = Mat("Banc_Blanc", new Color(0.92f, 0.91f, 0.88f), 0.3f);
+        foreach (float bz in new[] { -0.7f, 0.7f })
+            Box("Socle", banc, new Vector3(0f, 0.2f, bz), new Vector3(0.45f, 0.4f, 0.3f), blancBanc);
+        for (int l = 0; l < 4; l++)
+            Box($"Latte_{l}", banc, new Vector3(-0.17f + l * 0.115f, 0.43f, 0f), new Vector3(0.1f, 0.04f, 1.8f),
+                Mat("Banc_Bois", new Color(0.72f, 0.50f, 0.25f), 0.4f, "Bois", 1f));
+        Box("Declencheur_Manuel", g, new Vector3(VestHalfW - 0.13f, Y_Entree + 1.3f, 8.7f), new Vector3(0.06f, 0.16f, 0.12f), Rouge, collider: false);
+        Sign("Declencheur_Texte", g, "FEU\n<size=60%>TIRER</size>", new Vector3(VestHalfW - 0.165f, Y_Entree + 1.32f, 8.7f),
+             Quaternion.LookRotation(Vector3.right), new Vector2(0.09f, 0.09f), Color.white, null);
+    }
+
+    // Panneau « Règles du jeu » sur chevalet, tourné vers le point de départ du joueur
+    static void PanneauRegles(Transform parent, Vector3 pos)
+    {
+        var reg = Group("Panneau_Regles", parent, pos);
+        Vector3 vers = pos - DepartJoueur; vers.y = 0f;
+        reg.localRotation = Quaternion.LookRotation(vers);   // z local : du joueur vers le panneau
+        const float W = 1.25f, H = 1.75f, Y0 = 0.45f;
+        float yC = Y0 + H / 2f, top = Y0 + H;
+        var fond = Mat("Regles_Fond", new Color(0.07f, 0.11f, 0.20f), 0.35f);
+        var encadre = Mat("Regles_Encadre", new Color(0.13f, 0.19f, 0.32f), 0.35f);
+        var alu = Mat("Aluminium", new Color(0.80f, 0.81f, 0.82f), 0.7f);
+        var vertM = Mat("Regles_Vert", new Color(0.08f, 0.55f, 0.28f), 0.4f);
+        var rougeM = Mat("Regles_Rouge", new Color(0.75f, 0.12f, 0.10f), 0.4f);
+        var jauneTxt = new Color(1f, 0.82f, 0.10f);
+        var noirTxt = new Color(0.08f, 0.08f, 0.10f);
+
+        // Chevalet en aluminium
+        foreach (float px in new[] { -0.58f, 0.58f })
+        {
+            Box("Montant", reg, new Vector3(px, (top + 0.05f) / 2f, 0.03f), new Vector3(0.05f, top + 0.05f, 0.05f), alu);
+            Box("Pied", reg, new Vector3(px, 0.02f, 0.03f), new Vector3(0.08f, 0.04f, 0.5f), alu);
+        }
+        Box("Cadre", reg, new Vector3(0f, yC, 0.012f), new Vector3(W + 0.06f, H + 0.06f, 0.02f), alu, collider: false);
+        Box("Fond", reg, new Vector3(0f, yC, 0.004f), new Vector3(W, H, 0.008f), fond);
+
+        // Titre
+        Box("Bandeau_Titre", reg, new Vector3(0f, top - 0.1f, -0.002f), new Vector3(W, 0.2f, 0.004f), Jaune, collider: false);
+        Sign("Titre", reg, "RÈGLES DU JEU", new Vector3(0f, top - 0.1f, 0f), Quaternion.identity, new Vector2(1.15f, 0.15f),
+             noirTxt, null, TextAlignmentOptions.Center, true, 1.5f);
+        Sign("Sous_Titre", reg, "ESCAPE LAB VR  ·  ÉVACUATION DU PAVILLON DES SCIENCES", new Vector3(0f, top - 0.245f, 0f), Quaternion.identity,
+             new Vector2(1.15f, 0.05f), jauneTxt, null, TextAlignmentOptions.Center, true, 0.34f);
+        Sign("Mission", reg, "Une expérience a mal tourné : un <b>gaz toxique</b> envahit le pavillon.\nSors du bâtiment avant la fin du temps !",
+             new Vector3(0f, top - 0.36f, 0f), Quaternion.identity, new Vector2(1.13f, 0.13f), Color.white, null, TextAlignmentOptions.Center, false, 0.46f);
+        Box("Filet", reg, new Vector3(0f, top - 0.45f, -0.002f), new Vector3(1.13f, 0.005f, 0.004f), Jaune, collider: false);
+
+        // Les 4 étapes, avec une pastille numérotée
+        string[,] etapes = {
+            { "1", "HALL D'ENTRÉE  ·  1 minute", "Trouve comment ouvrir la porte A." },
+            { "2", "LABO 1", "Résous les énigmes pour ouvrir la porte du Labo 2." },
+            { "3", "LABO 2", "Dernière énigme, puis code + levier : la sortie de secours s'ouvre." },
+            { "4", "DEHORS", "Rejoins le point de rassemblement : c'est gagné !" } };
+        for (int e = 0; e < 4; e++)
+        {
+            float y = top - 0.545f - e * 0.165f;
+            var pastille = Disc($"Pastille_{e}", reg, new Vector3(-0.53f, y, -0.003f), 0.11f, 0.004f, Jaune, false);
+            pastille.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Sign($"Numero_{e}", reg, etapes[e, 0], new Vector3(-0.53f, y, 0f), Quaternion.identity, new Vector2(0.08f, 0.08f),
+                 noirTxt, null, TextAlignmentOptions.Center, true, 0.8f);
+            Sign($"Etape_{e}", reg, etapes[e, 1], new Vector3(0.05f, y + 0.035f, 0f), Quaternion.identity, new Vector2(1.0f, 0.06f),
+                 new Color(1f, 0.86f, 0.30f), null, TextAlignmentOptions.Left, true, 0.48f);
+            Sign($"Detail_{e}", reg, etapes[e, 2], new Vector3(0.05f, y - 0.03f, 0f), Quaternion.identity, new Vector2(1.0f, 0.075f),
+                 new Color(0.92f, 0.94f, 0.97f), null, TextAlignmentOptions.Left, false, 0.40f);
+        }
+
+        // Victoire / Game Over
+        Box("Pastille_Victoire", reg, new Vector3(-0.29f, 1.03f, -0.002f), new Vector3(0.55f, 0.09f, 0.004f), vertM, collider: false);
+        Sign("Texte_Victoire", reg, "VICTOIRE : tu atteins le point de rassemblement", new Vector3(-0.29f, 1.03f, 0f), Quaternion.identity,
+             new Vector2(0.52f, 0.075f), Color.white, null, TextAlignmentOptions.Center, true, 0.32f);
+        Box("Pastille_Defaite", reg, new Vector3(0.29f, 1.03f, -0.002f), new Vector3(0.55f, 0.09f, 0.004f), rougeM, collider: false);
+        Sign("Texte_Defaite", reg, "GAME OVER : le temps est écoulé", new Vector3(0.29f, 1.03f, 0f), Quaternion.identity,
+             new Vector2(0.52f, 0.075f), Color.white, null, TextAlignmentOptions.Center, true, 0.32f);
+        Sign("Astuces", reg, "Le gaz s'épaissit avec le temps : fais vite !\nUne <color=#4CE07A>lumière verte</color> s'allume au-dessus de chaque porte qui s'ouvre.",
+             new Vector3(0f, 0.92f, 0f), Quaternion.identity, new Vector2(1.13f, 0.09f), new Color(0.85f, 0.88f, 0.92f), null,
+             TextAlignmentOptions.Center, false, 0.32f);
+
+        // Commandes des manettes
+        Box("Encadre_Commandes", reg, new Vector3(0f, 0.665f, -0.002f), new Vector3(1.15f, 0.39f, 0.004f), encadre, collider: false);
+        Sign("Titre_Commandes", reg, "COMMANDES DES MANETTES", new Vector3(0f, 0.82f, 0f), Quaternion.identity, new Vector2(1.1f, 0.05f),
+             jauneTxt, null, TextAlignmentOptions.Center, true, 0.38f);
+        string[] cmds = {
+            "<b>Joystick gauche</b> : avancer", "<b>Joystick droit</b> : tourner, se téléporter",
+            "<b>Grip</b> (côté) : attraper", "<b>Gâchette</b> : utiliser, appuyer",
+            "<b>Bouton A</b> : sauter", "<b>Grip</b> sur une poignée : ouvrir" };
+        for (int c = 0; c < cmds.Length; c++)
+        {
+            float cx = c % 2 == 0 ? -0.28f : 0.29f, cy = 0.735f - (c / 2) * 0.1f;
+            Sign($"Commande_{c}", reg, cmds[c], new Vector3(cx, cy, 0f), Quaternion.identity, new Vector2(0.54f, 0.08f),
+                 Color.white, null, TextAlignmentOptions.Left, false, 0.34f);
+        }
     }
 
     // ------------------------------------------------------------------ 2E ÉTAGE ET SOUS-SOL (même hall rond)
@@ -826,7 +1126,7 @@ public static class GreyboxPavillonBuilder
         BuildFenetresLabo(lab, alu);
 
         // ---- Îlots centraux
-        Ilot("IlotA", lab, new Vector3(4.5f, 0f, 3f), 6f, meuble, dessus, false);   // îlot de travail (énigme du bécher)
+        Ilot("IlotA", lab, new Vector3(4.9f, 0f, 3f), 5.2f, meuble, dessus, false); // îlot de travail (énigme du bécher) ; raccourci à l'ouest : passage de 1,3 m devant l'extincteur
         Ilot("IlotB", lab, new Vector3(6.2f, 0f, 6f), 7.4f, meuble, dessus, true);  // îlot de service (évier au bout est), raccourci : passage devant le réfrigérateur
         // Verrerie de travail sur les îlots (attrapable ; le centre de l'îlot A reste libre pour l'énigme du bécher)
         Verrerie("Erlenmeyer", "Erlenmeyer_IlotA", lab, new Vector3(6.8f, 0.92f, 2.6f), Liquide("Vert", new Color(0.3f, 0.8f, 0.35f)), true);
@@ -834,7 +1134,7 @@ public static class GreyboxPavillonBuilder
         Verrerie("FlaconBlanc", "Flacon_IlotB", lab, new Vector3(3.4f, 0.92f, 5.5f), null, true);
         Verrerie("Becher", "Becher_IlotB", lab, new Vector3(8.4f, 0.92f, 6.55f), Liquide("Incolore", new Color(0.85f, 0.92f, 0.95f)), true);
         Verrerie("Eprouvette", "Eprouvette_IlotB", lab, new Vector3(5.2f, 0.92f, 6.55f), null, true);
-        for (int e = 0; e < 2; e++) Rotavap(lab, $"Evaporateur_{e}", new Vector3(2.1f + e * 0.8f, 0.92f, 3.2f));
+        for (int e = 0; e < 2; e++) Rotavap(lab, $"Evaporateur_{e}", new Vector3(2.75f + e * 0.8f, 0.92f, 3.2f));
         RackTubes(lab, "Portoir_Tubes_2", new Vector3(7.6f, 0.92f, 5.55f));
         // Îlot B : titrage, becs Bunsen sur les robinets de gaz, bain-marie ; îlot A : pipettes, bec Bunsen
         Titrage(lab, new Vector3(4.4f, 0.92f, 5.55f));
@@ -848,7 +1148,7 @@ public static class GreyboxPavillonBuilder
         Securite(lab, new Vector3(3.7f, 0f, 0.3f), new Vector3(2.3f, 0f, 0.35f));
         // Tabourets rangés aux bouts des îlots (pas devant les portes des armoires, qui doivent pouvoir s'ouvrir)
         var tab = Group("Tabourets", lab, Vector3.zero);
-        Vector3[] tabs = { new Vector3(1.05f, 0f, 2.6f), new Vector3(1.05f, 0f, 3.4f), new Vector3(7.95f, 0f, 2.6f), new Vector3(7.95f, 0f, 3.4f),
+        Vector3[] tabs = { new Vector3(1.9f, 0f, 2.6f), new Vector3(1.9f, 0f, 3.4f), new Vector3(7.95f, 0f, 2.6f), new Vector3(7.95f, 0f, 3.4f),
                            new Vector3(2.05f, 0f, 5.6f), new Vector3(2.05f, 0f, 6.4f) };
         for (int ti = 0; ti < tabs.Length; ti++) Tabouret($"Tabouret_{ti}", tab, tabs[ti]);
 
@@ -1258,21 +1558,6 @@ public static class GreyboxPavillonBuilder
         CeilingDetails(lab, LabH, new[] { 2f, 5f, 8f }, new[] { 4.5f },
                        new[] { new Vector3(3f, 0f, 1.5f), new Vector3(7f, 0f, 7.5f) });
     }
-
-    // Texte du panneau « Règles du jeu » (hall d'entrée). À ajuster avec Jolin et Sarata si les énigmes changent.
-    const string ReglesDuJeu =
-        "<b>MISSION :</b> une expérience a mal tourné. Un gaz toxique envahit le pavillon. " +
-        "Sors du bâtiment avant la fin du temps !\n\n" +
-        "<b>1. Hall (1 min)</b> : trouve comment ouvrir la <b>porte A</b>.\n" +
-        "<b>2. Labo 1</b> : résous les énigmes pour ouvrir la porte du <b>Labo 2</b>.\n" +
-        "<b>3. Labo 2</b> : dernière énigme, puis <b>code + levier</b> pour ouvrir la <b>sortie de secours</b>.\n" +
-        "<b>4. Dehors</b> : rejoins le <b>point de rassemblement</b> = <color=#4CE07A><b>VICTOIRE</b></color>\n\n" +
-        "Le gaz s'épaissit avec le temps. Temps écoulé = <color=#FF5A4A><b>GAME OVER</b></color>.\n" +
-        "Une <color=#4CE07A>lumière verte</color> s'allume au-dessus de chaque porte qui s'ouvre.\n\n" +
-        "<b>COMMANDES</b>\n" +
-        "Joystick : se déplacer, tourner, se téléporter\n" +
-        "Bouton de prise (grip) : attraper · Gâchette : utiliser\n" +
-        "Bouton A : sauter";
 
     const string NotesLabo2 =
         "<b>Analyse par spectrophotométrie</b>\n" +
@@ -2794,18 +3079,36 @@ public static class GreyboxPavillonBuilder
         var trottoir = Mat("Exterieur_Trottoir", new Color(0.55f, 0.55f, 0.53f), 0.2f);
 
         // Terrain tout autour du pavillon (en morceaux, pour ne pas couvrir le puits du hall). Tout est praticable.
-        Box("Trottoir_Entree", ext, new Vector3(0f, -0.08f, 15f), new Vector3(12f, 0.1f, 6f), trottoir);
+        // Parvis de l'entrée en contrebas (au niveau des portes), marches qui remontent vers le trottoir, murets de chaque côté
+        Box("Parvis_Entree", ext, new Vector3(0f, Y_Entree - 0.05f, 13.3f), new Vector3(7.8f, 0.1f, 2.6f), trottoir);
+        for (int m = 0; m < 3; m++)
+        {
+            float haut = Y_Entree + (m + 1) * (-0.03f - Y_Entree) / 4f;
+            Box($"Marche_Parvis_{m}", ext, new Vector3(0f, (haut + Y_Entree - 0.1f) / 2f, 14.6f + 0.3f * m + 0.15f),
+                new Vector3(7.8f, haut - Y_Entree + 0.1f, 0.3f), trottoir);
+        }
+        Box("Trottoir_Entree", ext, new Vector3(0f, -0.08f, 16.75f), new Vector3(12f, 0.1f, 2.5f), trottoir);
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            Box(sx < 0 ? "Trottoir_Entree_Ouest" : "Trottoir_Entree_Est", ext, new Vector3(sx * 5.05f, -0.08f, 13.85f), new Vector3(1.9f, 0.1f, 3.7f), trottoir);
+            Box(sx < 0 ? "Muret_Parvis_Ouest" : "Muret_Parvis_Est", ext, new Vector3(sx * 4.0f, (Y_Entree - 0.1f + 0.3f) / 2f, 13.85f),
+                new Vector3(0.2f, 0.3f - Y_Entree + 0.1f, 3.7f), Mat("Beton", new Color(0.62f, 0.62f, 0.60f), 0.2f));
+        }
         Box("Herbe_Nord", ext, new Vector3(6f, -0.12f, 30f), new Vector3(60f, 0.1f, 24f), herbe);
         Box("Herbe_Labo", ext, new Vector3(20f, -0.12f, 14f), new Vector3(20f, 0.1f, 8f), herbe);
         Box("Herbe_Sud", ext, new Vector3(10f, -0.12f, -24.75f), new Vector3(80f, 0.1f, 30.5f), herbe);
         Box("Herbe_Est", ext, new Vector3(37.1f, -0.12f, 10.25f), new Vector3(25.8f, 0.1f, 39.5f), herbe);
         Box("Herbe_Ouest", ext, new Vector3(-24.75f, -0.12f, 4.25f), new Vector3(30.5f, 0.1f, 27.5f), herbe);
         // Herbe près du hall (cachée dans les planchers ; on laisse libre le puits central)
-        Box("Herbe_Hall_Ouest", ext, new Vector3(-6.35f, -0.12f, 4.25f), new Vector3(6.3f, 0.1f, 27.5f), herbe);
-        Box("Herbe_Hall_Est",   ext, new Vector3( 7.6f, -0.12f, 4.25f), new Vector3(8.8f, 0.1f, 27.5f), herbe);
+        // (on laisse libre aussi l'entrée en contrebas : l'herbe ne doit pas traverser son sol)
+        Box("Herbe_Hall_Ouest", ext, new Vector3(-6.35f, -0.12f, -1.3f), new Vector3(6.3f, 0.1f, 16.4f), herbe);
+        Box("Herbe_Hall_Est",   ext, new Vector3( 7.6f, -0.12f, -1.3f), new Vector3(8.8f, 0.1f, 16.4f), herbe);
+        Box("Herbe_Entree_Ouest", ext, new Vector3(-7.6f, -0.12f, 9.5f), new Vector3(3.8f, 0.1f, 5.2f), herbe);
+        Box("Herbe_Entree_Est",   ext, new Vector3( 8.85f, -0.12f, 9.5f), new Vector3(6.3f, 0.1f, 5.2f), herbe);
         Box("Herbe_Hall_Sud",   ext, new Vector3( 0f,   -0.12f, -6.35f), new Vector3(6.4f, 0.1f, 6.3f), herbe);
-        Box("Herbe_Hall_Nord",  ext, new Vector3( 0f,   -0.12f, 7.6f),  new Vector3(6.4f, 0.1f, 8.8f), herbe);
-        Box("Herbe_Entree_Cotes", ext, new Vector3(0f, -0.12f, 15f), new Vector3(19f, 0.1f, 6f), herbe);
+        Box("Herbe_Hall_Nord",  ext, new Vector3( 0f,   -0.12f, 5.8f),  new Vector3(6.4f, 0.1f, 5.2f), herbe);
+        Box("Herbe_Entree_Cotes_O", ext, new Vector3(-7.75f, -0.12f, 15f), new Vector3(3.5f, 0.1f, 6f), herbe);
+        Box("Herbe_Entree_Cotes_E", ext, new Vector3( 7.75f, -0.12f, 15f), new Vector3(3.5f, 0.1f, 6f), herbe);
 
         // Rue au sud (là où arrivent les pompiers et l'ambulance) : asphalte, bordures, ligne jaune, trottoir
         var rue = Group("Rue", ext, Vector3.zero);
@@ -3458,11 +3761,11 @@ public static class GreyboxPavillonBuilder
         {
             if (!go.name.Contains("XR Origin")) continue;
             Undo.RecordObject(go.transform, "Placer le joueur");
-            go.transform.SetPositionAndRotation(new Vector3(0f, 0f, 10.5f), Quaternion.Euler(0f, 180f, 0f));
-            Debug.Log($"{go.name} placé au point de départ (0, 0, 10.5), face au hall.");
+            go.transform.SetPositionAndRotation(DepartJoueur, Quaternion.Euler(0f, 180f, 0f));
+            Debug.Log($"{go.name} placé au point de départ {DepartJoueur}, dans l'entrée, face aux marches du hall.");
             return;
         }
-        Debug.LogWarning("Aucun XR Origin trouvé : place ton joueur à la main en (0, 0, 10.5), rotation Y = 180.");
+        Debug.LogWarning($"Aucun XR Origin trouvé : place ton joueur à la main en {DepartJoueur}, rotation Y = 180.");
     }
 
     // ------------------------------------------------------------------ SYSTÈMES DU DÉCOR
@@ -3471,14 +3774,14 @@ public static class GreyboxPavillonBuilder
         var sys = Group("Systemes", root, Vector3.zero);
         var lampeMat = EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f);
         var gyroMat = EmissiveMat("Gyrophare", new Color(1f, 0.08f, 0.05f), 0f);
-        var chaud = new Color(1f, 0.93f, 0.82f);
+        var chaud = new Color(1f, 0.95f, 0.88f);   // blanc neutre (environ 4000 K), comme les vrais plafonniers
 
         // Éclairage précalculé (aucun coût pendant le jeu)
         var lampes = Group("Lampes", sys, Vector3.zero);
-        for (int i = 0; i < 8; i++) // hall : plafonniers ronds encastrés
-            Lampe($"Hall_{i}", lampes, Dir(45f * i) * 6.4f + Vector3.up * (HallH - 0.01f), true, Vector3.zero, lampeMat, chaud, 1.1f);
-        Lampe("Entree_1", lampes, new Vector3(-2.5f, HallH - 0.01f, 10f), true, Vector3.zero, lampeMat, chaud, 1.0f);
-        Lampe("Entree_2", lampes, new Vector3( 2.5f, HallH - 0.01f, 10f), true, Vector3.zero, lampeMat, chaud, 1.0f);
+        for (int i = 0; i < 8; i++) // hall : grands plafonniers ronds lumineux (comme sur les photos)
+            Lampe($"Hall_{i}", lampes, Dir(45f * i) * 6.4f + Vector3.up * (HallH - 0.01f), true, Vector3.zero, lampeMat, chaud, 1.1f, 1.3f);
+        for (int i = 0; i < 3; i++) // entrée : trois grands disques lumineux au-dessus de l'entrée
+            Lampe($"Entree_{i + 1}", lampes, new Vector3(-3f + 3f * i, HallH - 0.01f, 10.6f), true, Vector3.zero, lampeMat, chaud, 1.1f, 1.4f);
         for (int i = 0; i < 4; i++) // 2e étage
             Lampe($"Etage_{i}", lampes, Dir(45f + 90f * i) * 6.6f + Vector3.up * (Y_Etage + HallH - 0.01f), true, Vector3.zero, lampeMat, chaud, 0.9f);
         for (int i = 0; i < 2; i++) // sous-sol (faible)
@@ -3591,7 +3894,7 @@ public static class GreyboxPavillonBuilder
 
         var verrou = new GameObject("Son_Verrouillage_Entree");
         verrou.transform.SetParent(sys, false);
-        verrou.transform.localPosition = new Vector3(0f, 1.2f, VestEnd - 0.3f);
+        verrou.transform.localPosition = new Vector3(0f, Y_Entree + 1.2f, VestEnd - 0.3f);
         var sonVerrou = Source(verrou, Clip("Porte_Verrouillage"), false, false, 0.9f, 1f, 15f);
 
         var siffLoin = new GameObject("Sifflement_Derriere_Porte");
@@ -4036,9 +4339,14 @@ public static class GreyboxPavillonBuilder
     }
 
     // Luminaire : rond (plafonnier encastré) ou rectangulaire, avec sa lumière précalculée
-    static void Lampe(string name, Transform parent, Vector3 pos, bool rond, Vector3 taille, Material mat, Color couleur, float intensite)
+    // Force générale des lumières intérieures (précalculées). Plus naturel : lumière blanche neutre (4000 K), assez forte
+    // pour un bâtiment public éclairé le soir. Pour essayer sans tout reconstruire : menu Escape Lab > Éclairage intérieur.
+    const float ForceLumieres = 1.7f;
+    const float PorteeLumieres = 8.5f;
+
+    static void Lampe(string name, Transform parent, Vector3 pos, bool rond, Vector3 taille, Material mat, Color couleur, float intensite, float diametre = 0.45f)
     {
-        GameObject visuel = rond ? Disc("Lampe_" + name, parent, pos, 0.45f, 0.02f, mat, false)
+        GameObject visuel = rond ? Disc("Lampe_" + name, parent, pos, diametre, 0.02f, mat, false)
                                  : Box("Lampe_" + name, parent, pos, taille, mat, collider: false);
         lampesCreees.Add(visuel.GetComponent<Renderer>());
         var lgo = new GameObject("Lumiere_" + name);
@@ -4048,8 +4356,8 @@ public static class GreyboxPavillonBuilder
         var l = lgo.AddComponent<Light>();
         l.type = LightType.Point;
         l.color = couleur;
-        l.range = 6.5f;
-        l.intensity = intensite;
+        l.range = PorteeLumieres;
+        l.intensity = intensite * ForceLumieres;
         l.shadows = LightShadows.Soft;          // ombres précalculées : gratuites pendant le jeu
         l.lightmapBakeType = LightmapBakeType.Baked;
     }
@@ -4191,7 +4499,7 @@ public static class GreyboxPavillonBuilder
         RenderSettings.sun = soleil;
         RenderSettings.skybox = CielNuit();
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.09f);
+        RenderSettings.ambientLight = new Color(0.10f, 0.11f, 0.14f);   // un peu de lumière ambiante : ombres moins noires, plus naturel
         // Brouillard actif mais invisible (densité 0) : GazAmbiant l'épaissit pendant la partie.
         // Il doit être actif dans la scène, sinon Unity le retire des shaders du build.
         RenderSettings.fog = true;
@@ -4255,6 +4563,8 @@ public static class GreyboxPavillonBuilder
         ls.lightmapCompression = LightmapCompression.NormalQuality;
         ls.mixedBakeMode = MixedLightingMode.IndirectOnly;
         ls.ao = true;
+        ls.indirectScale = 1.25f;        // la lumière rebondit davantage sur les murs clairs : éclairage plus doux et naturel
+        ls.maxBounces = 3;
         EditorUtility.SetDirty(ls);
         Lightmapping.lightingSettings = ls;
     }
