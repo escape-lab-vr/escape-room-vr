@@ -57,8 +57,8 @@ public class MinuteurJeu : MonoBehaviour
         {
             int secondesLecture = Mathf.CeilToInt(delaiRestant);
             AfficherAnnonce(
-                $"Lis le panneau à ta droite.\n" +
-                $"Départ du chrono dans {secondesLecture} s.");
+                $"Lis le panneau Ã  ta droite.\n" +
+                $"DÃ©part du chrono dans {secondesLecture} s.");
         }
         else if (demarrerAuLancement)
         {
@@ -134,12 +134,12 @@ public class MinuteurJeu : MonoBehaviour
 
     public void AfficherVictoire()
     {
-        AfficherFin("Victoire — Évacuation réussie !");
+        AfficherFin("Victoire â€” Ã‰vacuation rÃ©ussie !");
     }
 
     public void AfficherDefaite()
     {
-        AfficherFin("Défaite — Temps écoulé !");
+        AfficherFin("DÃ©faite â€” Temps Ã©coulÃ© !");
     }
 
     public void Quitter()
@@ -193,7 +193,7 @@ public class MinuteurJeu : MonoBehaviour
             duree = $"{secondes / 60} min {secondes % 60} s";
         }
 
-        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.");
+        AfficherAnnonce($"Le chrono dÃ©marre !\nTu as {duree} pour Ã©vacuer.");
     }
 
     private void AfficherAnnonce(string message)
