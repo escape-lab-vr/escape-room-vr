@@ -42,7 +42,7 @@ public class MinuteurJeu : MonoBehaviour
 
     private void Start()
     {
-        // Le GameManager peut appeler Demarrer avant le Start du minuteur.
+        // Le GameManager peut appeler Demarrer avant ce Start.
         if (EstEnCours || partieTerminee)
             return;
 
@@ -57,8 +57,8 @@ public class MinuteurJeu : MonoBehaviour
         {
             int secondesLecture = Mathf.CeilToInt(delaiRestant);
             AfficherAnnonce(
-                $"Lis le panneau à ta droite. Tu as {secondesLecture} s pour lire les consignes.",
-                delaiRestant);
+                $"Lis le panneau à ta droite.\n" +
+                $"Départ du chrono dans {secondesLecture} s.");
         }
         else if (demarrerAuLancement)
         {
@@ -72,9 +72,11 @@ public class MinuteurJeu : MonoBehaviour
             return;
 
         float tempsEcoule = Time.deltaTime;
+
         if (dureeAnnonceRestante > 0f)
         {
             dureeAnnonceRestante -= tempsEcoule;
+
             if (dureeAnnonceRestante <= 0f)
                 MasquerAnnonce();
         }
@@ -191,17 +193,17 @@ public class MinuteurJeu : MonoBehaviour
             duree = $"{secondes / 60} min {secondes % 60} s";
         }
 
-        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.", DureeAnnonce);
+        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.");
     }
 
-    private void AfficherAnnonce(string message, float duree)
+    private void AfficherAnnonce(string message)
     {
         if (texteAnnonceChrono == null)
             return;
 
         texteAnnonceChrono.text = message;
         texteAnnonceChrono.enabled = true;
-        dureeAnnonceRestante = duree;
+        dureeAnnonceRestante = DureeAnnonce;
 
         if (fondAnnonceChrono != null)
             fondAnnonceChrono.SetActive(true);
