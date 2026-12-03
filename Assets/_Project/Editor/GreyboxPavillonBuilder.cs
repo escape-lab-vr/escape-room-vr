@@ -4740,6 +4740,43 @@ public static class GreyboxPavillonBuilder
         if (!AssetDatabase.IsValidFolder(MatFolder)) AssetDatabase.CreateFolder("Assets/_Project/Materials", "Greybox");
     }
 
+    // Charge une texture du projet. Si Unity ne l'a pas importée comme texture
+    // (ex. .meta incomplet), on force son importeur en Texture puis on réimporte.
+    // Si le fichier n'est qu'un pointeur Git LFS (image non téléchargée), on le signale.
+    static Texture2D ChargerTexture(string chemin)
+    {
+        var t = AssetDatabase.LoadAssetAtPath<Texture2D>(chemin);
+        if (t != null) return t;
+
+        string complet = System.IO.Path.GetFullPath(chemin);
+        if (!System.IO.File.Exists(complet))
+        {
+            Debug.LogWarning($"Texture introuvable (fichier absent) : {chemin}");
+            return null;
+        }
+        if (new System.IO.FileInfo(complet).Length < 1024 &&
+            System.IO.File.ReadAllText(complet).StartsWith("version https://git-lfs"))
+        {
+            Debug.LogWarning($"Texture introuvable : {chemin} n'est qu'un pointeur Git LFS. " +
+                             "Lancez « git lfs install » puis « git lfs pull » dans le dossier du projet, puis rouvrez Unity.");
+            return null;
+        }
+
+        if (AssetImporter.GetAtPath(chemin) is TextureImporter ti)
+        {
+            ti.textureType = TextureImporterType.Default;
+            ti.wrapMode = TextureWrapMode.Repeat;
+            ti.SaveAndReimport();
+        }
+        else
+        {
+            AssetDatabase.ImportAsset(chemin, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+        }
+        t = AssetDatabase.LoadAssetAtPath<Texture2D>(chemin);
+        if (t == null) Debug.LogWarning($"Texture introuvable après réimport : {chemin}");
+        return t;
+    }
+
     // Matériau URP (réutilisé s'il existe déjà). tex = nom d'une texture du dossier Environnement, tile = sa taille réelle en mètres.
     static Material Mat(string name, Color color, float smoothness = 0.2f, string tex = null, float tile = 1f)
     {
@@ -4759,8 +4796,7 @@ public static class GreyboxPavillonBuilder
         m.enableInstancing = true; // moins d'appels de dessin sur le Quest
         if (tex != null)
         {
-            var t = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexFolder}/{tex}.png");
-            if (t == null) Debug.LogWarning($"Texture introuvable : {TexFolder}/{tex}.png");
+            var t = ChargerTexture($"{TexFolder}/{tex}.png");
             m.mainTexture = t;
             m.mainTextureScale = new Vector2(1f / tile, 1f / tile);
         }
