@@ -144,3 +144,13 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 **Éclairage :** pour rendre l'intérieur plus ou moins lumineux sans toucher au code, utiliser **Escape Lab > Éclairage intérieur > Plus lumineux / Moins lumineux** (le calcul de la lumière se relance tout seul). La valeur de base est `ForceLumieres` dans le builder.
 
 Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.
+
+
+## Version 10 (Brunel)
+- Escaliers : garde-corps continus et reliés (même main courante ronde, poteaux à chaque jonction : bord du puits → 1re marche de l'escalier principal, marche d'arrivée → escalier du sous-sol). Un mur invisible suit chaque main courante (`GardeCorps`) : on ne peut plus tomber dans le puits depuis les marches. La rampe ronde du rez-de-chaussée s'arrête là où la volée passe au-dessus du bord (poteau qui monte jusque sous la volée).
+- Poste informatique (`EcranOrdinateur` + `ToucheOrdinateur` sur la souris, le clavier et l'écran) : écran de verrouillage avec l'heure et la date réelles → on touche → connexion, mot de passe tapé (sons de touches) → bureau. Revient verrouillé après 90 s. `EcranOrdinateur.Etat` (0, 1, 2) et `Action()` sont publics si l'équipe veut s'en servir pour une énigme.
+- Clavier de 104 touches en relief (un seul maillage, texture `Clavier.png`), souris sans fil, mini-PC derrière l'écran.
+- Boîte à verre cassé (carton, sac, 2 rabats qui s'ouvrent) et trousse de déversement (seau jaune, couvercle à charnière, tampons, boudins, gants, lunettes, sacs : tout s'attrape).
+- Réfrigérateur : 2 tiroirs qui sortent (glissement `PorteBattante`), les flacons sortent avec le tiroir. Îlot B raccourci de 0,6 m pour laisser le passage.
+- Camion de pompiers et ambulance refaits : carrosseries profilées (cabine, pare-brise incliné), roues avec jantes et roues jumelées, livrées (coffres à rideaux, damier réfléchissant, étoile de vie, chevrons), rampes de gyrophares rouge/blanc qui clignotent à l'évacuation.
+- Corrigé : couvercle de la centrifugeuse, trappe du spectrophotomètre et porte de l'étuve s'ouvrent maintenant vers l'extérieur.
