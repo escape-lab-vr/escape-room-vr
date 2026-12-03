@@ -159,6 +159,5 @@ Détails des branchements : [`docs/environnement/integration.md`](docs/environne
 
 | Date | Outil | Objectif | Vérification ou adaptation |
 |---|---|---|---|
-| Nov. 2026 | Claude (Anthropic) | Script de génération du pavillon, textures et sons provisoires (Brunel) | Relu et testé par Brunel dans `Test_Brunel` |
 | Nov. 2026 | Claude (Anthropic) | GameManager et ajouts au minuteur (Allan) | Relu et testé par Allan dans `Test_Allan` ; relu par Brunel (PR #10) |
 | *À compléter* | *—* | *—* | *—* |
