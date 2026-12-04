@@ -4392,7 +4392,7 @@ public static class GreyboxPavillonBuilder
         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetOverrideTag("RenderType", "Transparent");
         m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        m.renderQueue = 4000;         // dessiné après tout le reste
+        m.renderQueue = 3000;         // file Transparent : le panneau de fin (Sarata, PR #26) s'affiche devant le voile
         m.SetColor("_BaseColor", new Color(0.92f, 1f, 0.95f, 0f));
         EditorUtility.SetDirty(m);
         return m;
