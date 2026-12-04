@@ -141,6 +141,18 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Horloge du labo 2 | `HorlogeMurale.cs` | Donne la vraie heure, avec trotteuse et tic-tac |
 | Lecteurs de carte | builder | Boîtiers visibles à la porte A (`Lecteur_Carte_PorteA`) et à la porte du labo (`Lecteur_Carte_Labo`) |
 
+**Retours du test au casque (4 décembre) :**
+
+| Problème | Correction | Il faut reconstruire la greybox ? |
+|---|---|---|
+| Faille dans la rampe du puits : on tombait au sous-sol | Murs invisibles sur tout le bord ouvert du puits (`Securite_Puits`) + panneau « Sous-sol fermé ». Filet de sécurité `SecuriteChute.cs` : si le joueur passe sous le hall, il est ramené dans le hall | Murs : oui. Filet : non (automatique) |
+| Les feutres tombaient de la main | Feutres et brosse collés à la main (`Instantaneous`), et `FiltreProximite` ne lâche plus un objet déjà tenu | Non |
+| Éclairage trop blanc | Plafonniers en blanc chaud (~3300 K), `ForceLumieres` 1,7 → 1,5, lumière ambiante plus chaude | Oui, puis recalculer la lumière |
+| Le niveau du liquide ne baissait pas assez | Le liquide reste posé au fond : seule sa surface descend | Non |
+| Toux inaudible | Toux plus sèche et plus forte (normalisée), dès ~25 % de gaz, plus fréquente | Non |
+| Zones de téléportation perdues à chaque construction | Le builder ajoute une `TeleportationArea` (calque « Teleport ») sur les sols praticables | Oui |
+| Voile du Game Over | Géré par Sarata (PR #26) : le panneau de fin s'affiche par-dessus le voile | Non |
+
 **Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
 
 **Éclairage :** pour rendre l'intérieur plus ou moins lumineux sans toucher au code, utiliser **Escape Lab > Éclairage intérieur > Plus lumineux / Moins lumineux** (le calcul de la lumière se relance tout seul). La valeur de base est `ForceLumieres` dans le builder.

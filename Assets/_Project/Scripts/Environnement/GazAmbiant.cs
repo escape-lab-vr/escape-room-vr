@@ -27,9 +27,9 @@ public class GazAmbiant : MonoBehaviour
 
     [Header("Toux et respiration")]
     [Tooltip("À partir de ce niveau de gaz, le joueur tousse de temps en temps.")]
-    [SerializeField, Range(0f, 1f)] float seuilToux = 0.35f;
-    [SerializeField] Vector2 intervalleToux = new Vector2(14f, 26f);
-    [SerializeField, Range(0f, 1f)] float volumeToux = 0.55f;
+    [SerializeField, Range(0f, 1f)] float seuilToux = 0.2f;
+    [SerializeField] Vector2 intervalleToux = new Vector2(10f, 18f);
+    [SerializeField, Range(0f, 1f)] float volumeToux = 0.9f;
     [Tooltip("À partir de ce niveau de gaz, on entend la respiration lourde du joueur.")]
     [SerializeField, Range(0f, 1f)] float seuilRespiration = 0.7f;
     [SerializeField, Range(0f, 1f)] float volumeRespiration = 0.35f;
@@ -122,9 +122,9 @@ public class GazAmbiant : MonoBehaviour
             Niveau = Mathf.Clamp01(t);
             AppliquerBrouillard(Niveau);
 
-            if (Niveau >= seuilToux && Time.time >= prochaineToux && voixJoueur != null && !voixJoueur.isPlaying)
+            if (Niveau >= Mathf.Min(seuilToux, 0.25f) && Time.time >= prochaineToux && voixJoueur != null)
             {
-                voixJoueur.volume = volumeToux;
+                voixJoueur.volume = Mathf.Max(volumeToux, 0.85f);   // la toux doit couvrir la respiration
                 voixJoueur.PlayOneShot(toux[Random.Range(0, toux.Length)]);
                 // plus le gaz est épais, plus la toux revient souvent
                 float rapide = Mathf.Lerp(1f, 0.5f, Niveau);

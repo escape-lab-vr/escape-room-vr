@@ -99,10 +99,12 @@ public static class GreyboxPavillonBuilder
         BuildHall(root.transform, plafonds);
         BuildEtages(root.transform);
         BuildEscalier(root.transform);
+        SecuriserPuits(root.transform);
         BuildCorridor(root.transform, plafonds);
         BuildLab(root.transform, plafonds);
         BuildLabo2(root.transform, plafonds);
         BuildExterieur(root.transform);
+        AjouterTeleportation(root.transform);
 
         PlacePlayer(scene);
         BuildSystems(root.transform);
@@ -676,6 +678,58 @@ public static class GreyboxPavillonBuilder
     // Rampe du puits ouverte là où l'escalier principal part du bord du puits (segments 0 à 5) et vers le sous-sol (6)
     static HashSet<int> SegmentsPassage() => new HashSet<int> { 0, 1, 2, 3, 4, 5, 6 };   // 0 et 1 : sous la volée qui passe au-dessus du bord
 
+    // Murs invisibles sur tout le bord ouvert du puits (sous la volée principale et à l'arrivée de l'escalier
+    // du sous-sol) : on ne peut plus tomber au sous-sol en s'approchant de la rampe. Le sous-sol devient
+    // inaccessible pendant le jeu, comme l'escalier du 2e étage.
+    static void SecuriserPuits(Transform root)
+    {
+        var g = Group("Securite_Puits", root, Vector3.zero);
+        float r = PuitsR - 0.05f;
+        float LR = Chord(r) + 0.06f;   // léger chevauchement : aucun interstice entre deux murs
+        foreach (int i in SegmentsPassage())
+        {
+            Vector3 dir = Dir(i * 15f);
+            ColliderOnly($"Mur_Puits_{i:00}", g, dir * r + Vector3.up * (Y_RDC + 1.25f), new Vector3(LR, 2.5f, 0.12f),
+                         Quaternion.LookRotation(dir));
+        }
+        Vector3 dA = Dir(AngleArrivee());
+        Sign("Panneau_Sous_Sol_Ferme", g, "SOUS-SOL FERMÉ\n<size=60%>Accès interdit pendant le confinement</size>",
+             dA * (PuitsR - 0.12f) + Vector3.up * (Y_RDC + 1.3f), Quaternion.LookRotation(-dA), new Vector2(0.75f, 0.3f), Color.black, Jaune);
+    }
+
+    // Zones de téléportation (locomotion de Sarata) sur les sols praticables. Elles sont recréées à chaque
+    // construction de la greybox, donc on ne les perd plus quand on relance le builder.
+    static readonly string[] SolsTeleport = { "Sol_Entree", "Sol_Hall", "Sol_Corridor", "Sol_Labo", "Sol_Labo2", "Palier_Beton", "Allee" };
+
+    static void AjouterTeleportation(Transform root)
+    {
+        var type = System.Type.GetType("UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationArea, Unity.XR.Interaction.Toolkit");
+        if (type == null) { Debug.LogWarning("TeleportationArea introuvable (XR Interaction Toolkit) : zones de téléportation non ajoutées."); return; }
+        var typeMasque = System.Type.GetType("UnityEngine.XR.Interaction.Toolkit.InteractionLayerMask, Unity.XR.Interaction.Toolkit");
+        object masque = null;
+        var getMask = typeMasque?.GetMethod("GetMask", new[] { typeof(string[]) });
+        if (getMask != null) masque = getMask.Invoke(null, new object[] { new[] { "Teleport" } });
+
+        int n = 0;
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (System.Array.IndexOf(SolsTeleport, t.name) < 0) continue;
+            if (t.GetComponent<Collider>() == null) continue;          // il faut un collider pour viser le sol
+            // Attention : dans l'éditeur, GetComponent renvoie un faux « null » (pas un vrai null C#),
+            // donc on ne peut pas utiliser ?? ici (c'était la cause de « TargetException »).
+            Component zone = t.gameObject.GetComponent(type);
+            if (zone == null) zone = t.gameObject.AddComponent(type);
+            // Même réglage que celui de Sarata : calque d'interaction « Teleport » (le fournisseur de
+            // téléportation du joueur est trouvé tout seul au lancement).
+            var prop = type.GetProperty("interactionLayers");
+            var valeur = typeMasque?.GetProperty("value");
+            bool masqueValide = masque != null && (valeur == null || System.Convert.ToInt32(valeur.GetValue(masque)) != 0);
+            if (prop != null && masqueValide) prop.SetValue(zone, masque);
+            n++;
+        }
+        Debug.Log($"Téléportation : {n} sols praticables équipés d'une TeleportationArea.");
+    }
+
     static void BuildEscalier(Transform root)
     {
         var esc = Group("Escaliers", root, Vector3.zero);
@@ -814,7 +868,14 @@ public static class GreyboxPavillonBuilder
             }
             else
             {
-                MeshGO($"Marche_{i:00}", marches, WedgeMesh(rIn, ro, demi, 0.06f), bois, Vector3.up * y, Quaternion.LookRotation(d));
+                // Chaque marche est solide, comme dans la réalité : on ne passe plus à travers l'escalier
+                var mm = MeshGO($"Marche_{i:00}", marches, WedgeMesh(rIn, ro, demi, 0.06f), bois, Vector3.up * y, Quaternion.LookRotation(d));
+                mm.AddComponent<MeshCollider>().sharedMesh = mm.GetComponent<MeshFilter>().sharedMesh;
+                // Volume plein sous la marche jusqu'à la sous-face (contremarche + limons) : on ne se glisse pas entre deux marches
+                Vector3 dV = Dir(a);
+                ColliderOnly($"Plein_Marche_{i:00}", marches, dV * ((rIn + ro) / 2f) + Vector3.up * (y - 0.06f - (h + 0.3f) / 2f),
+                             new Vector3(2f * ((rIn + ro) / 2f) * Mathf.Sin(Mathf.Abs(pas) * Mathf.Deg2Rad / 2f) + 0.04f, h + 0.3f, ro - rIn),
+                             Quaternion.LookRotation(dV));
                 // Contremarche sombre au bord bas de la marche
                 Vector3 dC = Dir(a - pas / 2f);
                 Box($"Contremarche_{i:00}", marches, dC * ((rIn + ro) / 2f) + Vector3.up * (y - 0.06f - (h - 0.06f) / 2f),
@@ -1784,7 +1845,7 @@ public static class GreyboxPavillonBuilder
 
     static System.Type typeGrab;
     // Rend un objet attrapable avec les manettes (XR Grab Interactable + Rigidbody + boîte de collision)
-    static void Attrapable(GameObject go, Vector3 centre, Vector3 taille, float masse)
+    static void Attrapable(GameObject go, Vector3 centre, Vector3 taille, float masse, bool suitLaMain = false)
     {
         if (typeGrab == null)
             typeGrab = System.Type.GetType("UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable, Unity.XR.Interaction.Toolkit")
@@ -1803,7 +1864,8 @@ public static class GreyboxPavillonBuilder
         if (p != null) p.boolValue = true;
         // Suivi par la physique : l'objet tenu ne traverse plus les tables, les murs ni les armoires
         var mv = so.FindProperty("m_MovementType");
-        if (mv != null) mv.intValue = 0; // VelocityTracking
+        // Petits objets légers (feutres, brosse) : collés à la main (Instantaneous), sinon la physique les fait glisser et tomber
+        if (mv != null) mv.intValue = suitLaMain ? 2 : 0; // 2 = Instantaneous, 0 = VelocityTracking
         so.ApplyModifiedPropertiesWithoutUndo();
         go.AddComponent<FiltreProximite>();   // on ne prend l'objet que si la main est tout près
     }
@@ -2653,9 +2715,8 @@ public static class GreyboxPavillonBuilder
             Box("Corps", f, Vector3.zero, new Vector3(0.11f, 0.02f, 0.02f), encre, collider: false, isStatic: false);
             Box("Capuchon", f, new Vector3(-0.045f, 0f, 0f), new Vector3(0.025f, 0.022f, 0.022f), Noir, collider: false, isStatic: false);
             var pointe = Group("Pointe", f, new Vector3(0.058f, 0f, 0f));
-            Attrapable(f.gameObject, Vector3.zero, new Vector3(0.11f, 0.02f, 0.02f), 0.02f);
-            f.gameObject.AddComponent<SuspenduJusquAPrise>();
-            var so = new SerializedObject(f.gameObject.AddComponent<FeutreTableau>());
+            Attrapable(f.gameObject, Vector3.zero, new Vector3(0.12f, 0.03f, 0.03f), 0.05f, suitLaMain: true);
+            var so = new SerializedObject(f.gameObject.AddComponent<FeutreTableau>());   // FeutreTableau gère aussi la dépose
             so.FindProperty("pointe").objectReferenceValue = pointe;
             so.FindProperty("surface").objectReferenceValue = surface.transform;
             so.FindProperty("encre").objectReferenceValue = encre;
@@ -2663,8 +2724,7 @@ public static class GreyboxPavillonBuilder
         }
         var b = Group("Brosse", tb, new Vector3(xBrosse, yRebord + 0.01f, 0.05f));
         Box("Corps", b, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), Noir, collider: false, isStatic: false);
-        Attrapable(b.gameObject, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), 0.08f);
-        b.gameObject.AddComponent<SuspenduJusquAPrise>();
+        Attrapable(b.gameObject, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), 0.08f, suitLaMain: true);
         var sob = new SerializedObject(b.gameObject.AddComponent<FeutreTableau>());
         sob.FindProperty("pointe").objectReferenceValue = b;
         sob.FindProperty("surface").objectReferenceValue = surface.transform;
@@ -3126,7 +3186,7 @@ public static class GreyboxPavillonBuilder
             Box($"Lampadaire_Rue_{lx}", rue, new Vector3(lx, 2.4f, -14.2f), new Vector3(0.14f, 4.8f, 0.14f), poteauRue);
             Box($"Lampadaire_Bras_{lx}", rue, new Vector3(lx, 4.75f, -14.7f), new Vector3(0.08f, 0.08f, 1.1f), poteauRue, collider: false);
             Box($"Lampadaire_Tete_{lx}", rue, new Vector3(lx, 4.68f, -15.2f), new Vector3(0.3f, 0.1f, 0.5f),
-                EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f), collider: false);
+                EmissiveMat("Lampe", new Color(1f, 0.90f, 0.76f), 1.5f), collider: false);
         }
         // Allée du point de rassemblement jusqu'au trottoir de la rue
         Box("Allee_Rue", rue, new Vector3(SortieX, -0.06f, -12.2f), new Vector3(1.6f, 0.1f, 4.6f), trottoir);
@@ -3165,7 +3225,7 @@ public static class GreyboxPavillonBuilder
         var poteau = Mat("Poteau_Lampadaire", new Color(0.18f, 0.18f, 0.20f), 0.5f);
         Box("Lampadaire_Poteau", sortie, new Vector3(SortieX + 2f, 1.75f, -3f), new Vector3(0.1f, 3.5f, 0.1f), poteau);
         Box("Lampadaire_Tete", sortie, new Vector3(SortieX + 1.8f, 3.5f, -3f), new Vector3(0.5f, 0.12f, 0.25f),
-            EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f), collider: false);
+            EmissiveMat("Lampe", new Color(1f, 0.90f, 0.76f), 1.5f), collider: false);
         // Panneau vert « Point de rassemblement » : le but du joueur une fois dehors
         var vert = Mat("Panneau_Vert", new Color(0.05f, 0.45f, 0.20f), 0.4f);
         Box("Panneau_Poteau", sortie, new Vector3(SortieX + 1.2f, 0.9f, -9.4f), new Vector3(0.06f, 1.8f, 0.06f), Metal);
@@ -3772,9 +3832,9 @@ public static class GreyboxPavillonBuilder
     static void BuildSystems(Transform root)
     {
         var sys = Group("Systemes", root, Vector3.zero);
-        var lampeMat = EmissiveMat("Lampe", new Color(1f, 0.97f, 0.9f), 1.5f);
+        var lampeMat = EmissiveMat("Lampe", new Color(1f, 0.90f, 0.76f), 1.5f);
         var gyroMat = EmissiveMat("Gyrophare", new Color(1f, 0.08f, 0.05f), 0f);
-        var chaud = new Color(1f, 0.95f, 0.88f);   // blanc neutre (environ 4000 K), comme les vrais plafonniers
+        var chaud = new Color(1f, 0.86f, 0.70f);   // blanc chaud (environ 3300 K) : moins blanc, plus naturel en intérieur
 
         // Éclairage précalculé (aucun coût pendant le jeu)
         var lampes = Group("Lampes", sys, Vector3.zero);
@@ -4332,7 +4392,7 @@ public static class GreyboxPavillonBuilder
         m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetOverrideTag("RenderType", "Transparent");
         m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        m.renderQueue = 4000;         // dessiné après tout le reste
+        m.renderQueue = 3000;         // file Transparent : le panneau de fin (Sarata, PR #26) s'affiche devant le voile
         m.SetColor("_BaseColor", new Color(0.92f, 1f, 0.95f, 0f));
         EditorUtility.SetDirty(m);
         return m;
@@ -4341,7 +4401,7 @@ public static class GreyboxPavillonBuilder
     // Luminaire : rond (plafonnier encastré) ou rectangulaire, avec sa lumière précalculée
     // Force générale des lumières intérieures (précalculées). Plus naturel : lumière blanche neutre (4000 K), assez forte
     // pour un bâtiment public éclairé le soir. Pour essayer sans tout reconstruire : menu Escape Lab > Éclairage intérieur.
-    const float ForceLumieres = 1.7f;
+    const float ForceLumieres = 1.5f;   // 1,7 rendait l'intérieur trop blanc au casque
     const float PorteeLumieres = 8.5f;
 
     static void Lampe(string name, Transform parent, Vector3 pos, bool rond, Vector3 taille, Material mat, Color couleur, float intensite, float diametre = 0.45f)
@@ -4499,7 +4559,7 @@ public static class GreyboxPavillonBuilder
         RenderSettings.sun = soleil;
         RenderSettings.skybox = CielNuit();
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.10f, 0.11f, 0.14f);   // un peu de lumière ambiante : ombres moins noires, plus naturel
+        RenderSettings.ambientLight = new Color(0.12f, 0.105f, 0.09f);   // un peu de lumière ambiante : ombres moins noires, plus naturel
         // Brouillard actif mais invisible (densité 0) : GazAmbiant l'épaissit pendant la partie.
         // Il doit être actif dans la scène, sinon Unity le retire des shaders du build.
         RenderSettings.fog = true;

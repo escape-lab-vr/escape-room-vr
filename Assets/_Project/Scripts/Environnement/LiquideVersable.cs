@@ -28,6 +28,8 @@ public class LiquideVersable : MonoBehaviour
     public Color Couleur => couleur;
 
     Vector3 echelle0;
+    Vector3 position0;
+    float basMaillage;        // bas du maillage du liquide (repère local, avant échelle)
     Renderer rendLiquide;
     MaterialPropertyBlock bloc;
     Rigidbody monCorps;
@@ -41,7 +43,10 @@ public class LiquideVersable : MonoBehaviour
         if (liquide != null)
         {
             echelle0 = liquide.localScale;
+            position0 = liquide.localPosition;
             rendLiquide = liquide.GetComponent<Renderer>();
+            var mf = liquide.GetComponent<MeshFilter>();
+            basMaillage = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.min.y : -0.5f;
         }
         Quantite = quantiteDepart;
         AppliquerNiveau();
@@ -143,7 +148,12 @@ public class LiquideVersable : MonoBehaviour
     {
         if (liquide == null) return;
         liquide.gameObject.SetActive(Quantite > 0.005f);
-        liquide.localScale = new Vector3(echelle0.x, echelle0.y * Mathf.Max(0.03f, Quantite), echelle0.z);
+        float sy = echelle0.y * Mathf.Max(0.03f, Quantite);
+        liquide.localScale = new Vector3(echelle0.x, sy, echelle0.z);
+        // Le liquide reste posé au fond du récipient : seule sa surface descend (avant, il rétrécissait
+        // vers son centre, donc la surface baissait deux fois moins et le liquide flottait).
+        Vector3 haut = liquide.localRotation * Vector3.up;
+        liquide.localPosition = position0 + haut * (basMaillage * (echelle0.y - sy));
     }
 
     void AppliquerCouleur()
