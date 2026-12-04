@@ -144,6 +144,9 @@ public class SequenceAmbiance : MonoBehaviour
             voile.SetPropertyBlock(bloc);
             yield return null;
         }
+
+        voile.enabled = false;
+
     }
 
     /// <summary>Nouvelle partie : tout revient au calme.</summary>
