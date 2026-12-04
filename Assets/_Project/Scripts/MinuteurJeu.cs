@@ -1,6 +1,8 @@
 using TMPro;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 public class MinuteurJeu : MonoBehaviour
 {
@@ -167,6 +169,16 @@ public class MinuteurJeu : MonoBehaviour
                 commande.SetActive(false);
         }
 
+        if (panneauFin != null && commandesDeplacement.Length == 0)
+        {
+            XROrigin joueur = GetComponentInParent<XROrigin>();
+            if (joueur != null)
+            {
+                foreach (LocomotionProvider commande in joueur.GetComponentsInChildren<LocomotionProvider>(true))
+                    commande.enabled = false;
+            }
+        }
+
         if (texteResultat != null)
             texteResultat.text = resultat;
 
@@ -193,7 +205,7 @@ public class MinuteurJeu : MonoBehaviour
             duree = $"{secondes / 60} min {secondes % 60} s";
         }
 
-        AfficherAnnonce($"Le chrono démarre !\nTu as {duree} pour évacuer.");
+        AfficherAnnonce($"Compte à rebours lancé !\nIl te reste {duree} pour évacuer.");
     }
 
     private void AfficherAnnonce(string message)
