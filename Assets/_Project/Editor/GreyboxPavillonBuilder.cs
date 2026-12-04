@@ -703,28 +703,59 @@ public static class GreyboxPavillonBuilder
 
     static void AjouterTeleportation(Transform root)
     {
-        var type = System.Type.GetType("UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationArea, Unity.XR.Interaction.Toolkit");
-        if (type == null) { Debug.LogWarning("TeleportationArea introuvable (XR Interaction Toolkit) : zones de téléportation non ajoutées."); return; }
-        var typeMasque = System.Type.GetType("UnityEngine.XR.Interaction.Toolkit.InteractionLayerMask, Unity.XR.Interaction.Toolkit");
-        object masque = null;
+        // Étape optionnelle : si quoi que ce soit échoue ici, on affiche un avertissement et le builder
+        // continue (joueur, systèmes d'ambiance, lumières...). Elle ne doit jamais bloquer la construction.
+        try { AjouterTeleportationSols(root); }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"Téléportation : étape ignorée ({ex.GetType().Name} : {ex.Message}). " +
+                             "Le reste de la greybox est construit normalement ; on peut ajouter les TeleportationArea à la main.");
+        }
+    }
+
+    static void AjouterTeleportationSols(Transform root)
+    {
+        const string Xri = "Unity.XR.Interaction.Toolkit";
+        var typeZone = System.Type.GetType($"UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationArea, {Xri}");
+        if (typeZone == null) { Debug.LogWarning("Téléportation : TeleportationArea introuvable (XR Interaction Toolkit). Étape ignorée."); return; }
+
+        // Calque d'interaction « Teleport ». InteractionLayerMask.GetMask(...) renvoie un simple int (les bits du
+        // calque), pas un InteractionLayerMask : on écrit donc directement ces bits dans le champ sérialisé
+        // m_InteractionLayers.m_Bits, exactement comme dans les zones de Sarata (m_Bits: 2147483648).
+        uint bits = 0;
+        var typeMasque = System.Type.GetType($"UnityEngine.XR.Interaction.Toolkit.InteractionLayerMask, {Xri}");
         var getMask = typeMasque?.GetMethod("GetMask", new[] { typeof(string[]) });
-        if (getMask != null) masque = getMask.Invoke(null, new object[] { new[] { "Teleport" } });
+        if (getMask != null)
+        {
+            object r = getMask.Invoke(null, new object[] { new[] { "Teleport" } });
+            if (r is int i) bits = unchecked((uint)i);
+        }
+        if (bits == 0)
+        {
+            bits = 1u << 31;   // calque « Teleport » par défaut de XRI (index 31)
+            Debug.LogWarning("Téléportation : calque « Teleport » introuvable dans les réglages XRI, utilisation du calque 31 par défaut.");
+        }
+
+        // Fournisseur de téléportation du joueur (relié comme dans les zones de Sarata ; sinon XRI le cherche au lancement)
+        var typeFournisseur = System.Type.GetType($"UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation.TeleportationProvider, {Xri}");
+        Object fournisseur = typeFournisseur != null ? Object.FindFirstObjectByType(typeFournisseur) : null;
 
         int n = 0;
         foreach (var t in root.GetComponentsInChildren<Transform>(true))
         {
             if (System.Array.IndexOf(SolsTeleport, t.name) < 0) continue;
             if (t.GetComponent<Collider>() == null) continue;          // il faut un collider pour viser le sol
-            // Attention : dans l'éditeur, GetComponent renvoie un faux « null » (pas un vrai null C#),
-            // donc on ne peut pas utiliser ?? ici (c'était la cause de « TargetException »).
-            Component zone = t.gameObject.GetComponent(type);
-            if (zone == null) zone = t.gameObject.AddComponent(type);
-            // Même réglage que celui de Sarata : calque d'interaction « Teleport » (le fournisseur de
-            // téléportation du joueur est trouvé tout seul au lancement).
-            var prop = type.GetProperty("interactionLayers");
-            var valeur = typeMasque?.GetProperty("value");
-            bool masqueValide = masque != null && (valeur == null || System.Convert.ToInt32(valeur.GetValue(masque)) != 0);
-            if (prop != null && masqueValide) prop.SetValue(zone, masque);
+            // Dans l'éditeur, GetComponent renvoie un faux « null » : pas de ?? ici.
+            Component zone = t.gameObject.GetComponent(typeZone);
+            if (zone == null) zone = t.gameObject.AddComponent(typeZone);
+
+            var so = new SerializedObject(zone);
+            var pBits = so.FindProperty("m_InteractionLayers.m_Bits");
+            if (pBits != null) pBits.uintValue = bits;
+            else Debug.LogWarning($"Téléportation : champ m_InteractionLayers introuvable sur {t.name}.");
+            var pFourn = so.FindProperty("m_TeleportationProvider");
+            if (pFourn != null && fournisseur != null) pFourn.objectReferenceValue = fournisseur;
+            so.ApplyModifiedPropertiesWithoutUndo();
             n++;
         }
         Debug.Log($"Téléportation : {n} sols praticables équipés d'une TeleportationArea.");
@@ -3817,15 +3848,23 @@ public static class GreyboxPavillonBuilder
     // ------------------------------------------------------------------ JOUEUR
     static void PlacePlayer(UnityEngine.SceneManagement.Scene scene)
     {
+        // On place le joueur ACTIF (dans la MainScene : « XR Origin - Joueur » de Sarata), pas l'ancien rig
+        // du modèle VR qui est désactivé. S'il n'y a aucun rig actif, on prend le premier trouvé.
+        GameObject choisi = null;
         foreach (var go in scene.GetRootGameObjects())
         {
             if (!go.name.Contains("XR Origin")) continue;
-            Undo.RecordObject(go.transform, "Placer le joueur");
-            go.transform.SetPositionAndRotation(DepartJoueur, Quaternion.Euler(0f, 180f, 0f));
-            Debug.Log($"{go.name} placé au point de départ {DepartJoueur}, dans l'entrée, face aux marches du hall.");
+            if (go.activeInHierarchy) { choisi = go; break; }
+            if (choisi == null) choisi = go;
+        }
+        if (choisi == null)
+        {
+            Debug.LogWarning($"Aucun XR Origin trouvé : place ton joueur à la main en {DepartJoueur}, rotation Y = 180.");
             return;
         }
-        Debug.LogWarning($"Aucun XR Origin trouvé : place ton joueur à la main en {DepartJoueur}, rotation Y = 180.");
+        Undo.RecordObject(choisi.transform, "Placer le joueur");
+        choisi.transform.SetPositionAndRotation(DepartJoueur, Quaternion.Euler(0f, 180f, 0f));
+        Debug.Log($"{choisi.name} placé au point de départ {DepartJoueur}, dans l'entrée, face aux marches du hall.");
     }
 
     // ------------------------------------------------------------------ SYSTÈMES DU DÉCOR
