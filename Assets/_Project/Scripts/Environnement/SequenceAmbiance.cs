@@ -133,20 +133,27 @@ public class SequenceAmbiance : MonoBehaviour
 
     IEnumerator Voile()
     {
+        // Voile blanc de décontamination : il monte, reste un instant, puis s'efface en douceur
+        // pour laisser voir le panneau de fin (idée de Sarata, PR #25 : avant, il restait opaque).
         if (bloc == null) bloc = new MaterialPropertyBlock();
         voile.enabled = true;
+        yield return Fondu(0f, 1f, dureeVoile);
+        yield return new WaitForSeconds(0.8f);
+        yield return Fondu(1f, 0f, Mathf.Max(0.6f, dureeVoile * 0.6f));
+        voile.enabled = false;
+    }
+
+    IEnumerator Fondu(float de, float vers, float duree)
+    {
         float t = 0f;
         while (t < 1f)
         {
-            t += Time.deltaTime / Mathf.Max(0.1f, dureeVoile);
+            t += Time.deltaTime / Mathf.Max(0.1f, duree);
             voile.GetPropertyBlock(bloc);
-            bloc.SetColor(BaseColorId, new Color(0.92f, 1f, 0.95f, Mathf.SmoothStep(0f, 1f, t)));
+            bloc.SetColor(BaseColorId, new Color(0.92f, 1f, 0.95f, Mathf.SmoothStep(de, vers, t)));
             voile.SetPropertyBlock(bloc);
             yield return null;
         }
-
-        voile.enabled = false;
-
     }
 
     /// <summary>Nouvelle partie : tout revient au calme.</summary>

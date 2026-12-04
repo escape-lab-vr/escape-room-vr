@@ -34,7 +34,10 @@ public class FiltreProximite : MonoBehaviour, IXRSelectFilter, IXRHoverFilter
         interactable.hoverFilters.Remove(this);
     }
 
-    public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable cible) => Proche(interactor.transform.position);
+    // Le filtre ne sert qu'à PRENDRE l'objet : une fois tenu, on ne le lâche plus même si l'objet
+    // traîne un peu derrière la main (sinon les petits objets, comme les feutres, tombaient de la main).
+    public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable cible) =>
+        interactor.IsSelecting(cible) || Proche(interactor.transform.position);
     public bool Process(IXRHoverInteractor interactor, IXRHoverInteractable cible) => Proche(interactor.transform.position);
 
     bool Proche(Vector3 main)

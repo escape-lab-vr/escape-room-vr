@@ -7,6 +7,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class FeutreTableau : MonoBehaviour
 {
@@ -24,6 +25,14 @@ public class FeutreTableau : MonoBehaviour
 
     LineRenderer courant;
     Vector3 dernier;
+
+    void Awake()
+    {
+        // Un feutre (ou la brosse) reste collé à la main : avec le suivi par la physique, un objet
+        // aussi léger glissait de la main et tombait. Corrige aussi les scènes déjà construites.
+        var prise = GetComponent<XRGrabInteractable>();
+        if (prise != null) prise.movementType = XRBaseInteractable.MovementType.Instantaneous;
+    }
 
     void Update()
     {

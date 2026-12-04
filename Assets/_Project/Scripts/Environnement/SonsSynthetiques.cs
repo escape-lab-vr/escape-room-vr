@@ -57,30 +57,46 @@ public static class SonsSynthetiques
     /// <summary>Quinte de toux : 2 ou 3 coups de toux rapprochés (environ 1,3 s).</summary>
     public static AudioClip Toux(int graine)
     {
+        // Une toux = 2 ou 3 « coups » secs : attaque très rapide (fermeture puis ouverture brusque de la glotte),
+        // bruit de gorge rauque + un peu de voix, puis une courte reprise d'air. Normalisée pour bien s'entendre.
         var rnd = new System.Random(graine);
         int coups = 2 + rnd.Next(2);
-        int n = (int)(Freq * 1.4f);
+        int n = (int)(Freq * 1.6f);
         var d = new float[n];
         float debut = 0.02f;
         for (int c = 0; c < coups; c++)
         {
-            float duree = 0.22f + (float)rnd.NextDouble() * 0.1f;
-            float voix = 140f + (float)rnd.NextDouble() * 60f;
-            float bp = 0f, bp2 = 0f;
+            float duree = 0.20f + (float)rnd.NextDouble() * 0.08f;
+            float voix = 150f + (float)rnd.NextDouble() * 70f;
+            float force = c == 0 ? 1f : 0.75f + 0.2f * (float)rnd.NextDouble();
+            float lp = 0f, lp2 = 0f;
             int i0 = (int)(debut * Freq);
             for (int i = 0; i < duree * Freq && i0 + i < n; i++)
             {
                 float t = (float)i / Freq;
-                float env = Mathf.Clamp01(t / 0.012f) * Mathf.Exp(-t * 11f);
+                float env = Mathf.Clamp01(t / 0.004f) * Mathf.Exp(-t * 16f);           // « KHE » : très sec
                 float bruit = (float)(rnd.NextDouble() * 2.0 - 1.0);
-                bp += (bruit - bp) * 0.35f;      // souffle de la gorge
-                bp2 += (bp - bp2) * 0.35f;
-                float rauque = Mathf.Sin(2f * Mathf.PI * voix * t) * (0.5f + 0.5f * bruit);
-                d[i0 + i] += env * (0.85f * (bp - bp2) * 3f + 0.35f * rauque);
+                lp += (bruit - lp) * 0.55f;                                             // bruit de gorge (médium)
+                lp2 += (lp - lp2) * 0.08f;
+                float gorge = lp - lp2;
+                float rauque = Mathf.Sin(2f * Mathf.PI * voix * t) + 0.5f * Mathf.Sin(4f * Mathf.PI * voix * t);
+                d[i0 + i] += force * env * (1.1f * gorge + 0.45f * rauque * (0.6f + 0.4f * bruit));
             }
-            debut += duree + 0.06f + (float)rnd.NextDouble() * 0.08f;
+            debut += duree + 0.05f + (float)rnd.NextDouble() * 0.07f;
         }
-        for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i] * 0.9f, -1f, 1f);
+        // reprise d'air courte et douce après la quinte
+        int r0 = (int)(debut * Freq);
+        float lpI = 0f;
+        for (int i = 0; i < 0.35f * Freq && r0 + i < n; i++)
+        {
+            float t = (float)i / Freq;
+            float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.35f)) * 0.18f;
+            lpI += ((float)(rnd.NextDouble() * 2.0 - 1.0) - lpI) * 0.2f;
+            d[r0 + i] += env * lpI;
+        }
+        float crete = 0.0001f;
+        for (int i = 0; i < n; i++) crete = Mathf.Max(crete, Mathf.Abs(d[i]));
+        for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i] * (0.95f / crete), -1f, 1f);
         return Creer("Toux_Synth_" + graine, d);
     }
 
