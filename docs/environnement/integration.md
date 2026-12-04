@@ -151,7 +151,7 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Le niveau du liquide ne baissait pas assez | Le liquide reste posé au fond : seule sa surface descend | Non |
 | Toux inaudible | Toux plus sèche et plus forte (normalisée), dès ~25 % de gaz, plus fréquente | Non |
 | Zones de téléportation perdues à chaque construction | Le builder ajoute une `TeleportationArea` (calque « Teleport ») sur les sols praticables | Oui |
-| Voile du Game Over (PR #25) | Le voile monte, reste un instant, puis s'efface en douceur pour laisser voir le panneau de fin | Non |
+| Voile du Game Over | Géré par Sarata (PR #26) : le panneau de fin s'affiche par-dessus le voile | Non |
 
 **Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
 
