@@ -865,7 +865,14 @@ public static class GreyboxPavillonBuilder
             }
             else
             {
-                MeshGO($"Marche_{i:00}", marches, WedgeMesh(rIn, ro, demi, 0.06f), bois, Vector3.up * y, Quaternion.LookRotation(d));
+                // Chaque marche est solide, comme dans la réalité : on ne passe plus à travers l'escalier
+                var mm = MeshGO($"Marche_{i:00}", marches, WedgeMesh(rIn, ro, demi, 0.06f), bois, Vector3.up * y, Quaternion.LookRotation(d));
+                mm.AddComponent<MeshCollider>().sharedMesh = mm.GetComponent<MeshFilter>().sharedMesh;
+                // Volume plein sous la marche jusqu'à la sous-face (contremarche + limons) : on ne se glisse pas entre deux marches
+                Vector3 dV = Dir(a);
+                ColliderOnly($"Plein_Marche_{i:00}", marches, dV * ((rIn + ro) / 2f) + Vector3.up * (y - 0.06f - (h + 0.3f) / 2f),
+                             new Vector3(2f * ((rIn + ro) / 2f) * Mathf.Sin(Mathf.Abs(pas) * Mathf.Deg2Rad / 2f) + 0.04f, h + 0.3f, ro - rIn),
+                             Quaternion.LookRotation(dV));
                 // Contremarche sombre au bord bas de la marche
                 Vector3 dC = Dir(a - pas / 2f);
                 Box($"Contremarche_{i:00}", marches, dC * ((rIn + ro) / 2f) + Vector3.up * (y - 0.06f - (h - 0.06f) / 2f),
@@ -2706,8 +2713,7 @@ public static class GreyboxPavillonBuilder
             Box("Capuchon", f, new Vector3(-0.045f, 0f, 0f), new Vector3(0.025f, 0.022f, 0.022f), Noir, collider: false, isStatic: false);
             var pointe = Group("Pointe", f, new Vector3(0.058f, 0f, 0f));
             Attrapable(f.gameObject, Vector3.zero, new Vector3(0.12f, 0.03f, 0.03f), 0.05f, suitLaMain: true);
-            f.gameObject.AddComponent<SuspenduJusquAPrise>();
-            var so = new SerializedObject(f.gameObject.AddComponent<FeutreTableau>());
+            var so = new SerializedObject(f.gameObject.AddComponent<FeutreTableau>());   // FeutreTableau gère aussi la dépose
             so.FindProperty("pointe").objectReferenceValue = pointe;
             so.FindProperty("surface").objectReferenceValue = surface.transform;
             so.FindProperty("encre").objectReferenceValue = encre;
@@ -2716,7 +2722,6 @@ public static class GreyboxPavillonBuilder
         var b = Group("Brosse", tb, new Vector3(xBrosse, yRebord + 0.01f, 0.05f));
         Box("Corps", b, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), Noir, collider: false, isStatic: false);
         Attrapable(b.gameObject, Vector3.zero, new Vector3(0.14f, 0.04f, 0.05f), 0.08f, suitLaMain: true);
-        b.gameObject.AddComponent<SuspenduJusquAPrise>();
         var sob = new SerializedObject(b.gameObject.AddComponent<FeutreTableau>());
         sob.FindProperty("pointe").objectReferenceValue = b;
         sob.FindProperty("surface").objectReferenceValue = surface.transform;
