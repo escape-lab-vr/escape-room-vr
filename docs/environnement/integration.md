@@ -141,11 +141,11 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Horloge du labo 2 | `HorlogeMurale.cs` | Donne la vraie heure, avec trotteuse et tic-tac |
 | Lecteurs de carte | builder | Boîtiers visibles à la porte A (`Lecteur_Carte_PorteA`) et à la porte du labo (`Lecteur_Carte_Labo`) |
 
+**Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
+
 **Éclairage :** pour rendre l'intérieur plus ou moins lumineux sans toucher au code, utiliser **Escape Lab > Éclairage intérieur > Plus lumineux / Moins lumineux** (le calcul de la lumière se relance tout seul). La valeur de base est `ForceLumieres` dans le builder.
 
 Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.
-
-**Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
 
 ## Utilisation de l'IA
 
