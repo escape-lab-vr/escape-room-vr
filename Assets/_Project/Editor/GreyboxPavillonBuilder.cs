@@ -719,8 +719,9 @@ public static class GreyboxPavillonBuilder
             // Même réglage que celui de Sarata : calque d'interaction « Teleport » (le fournisseur de
             // téléportation du joueur est trouvé tout seul au lancement).
             var prop = type.GetProperty("interactionLayers");
-            if (prop != null && masque != null && (int)typeMasque.GetProperty("value").GetValue(masque) != 0)
-                prop.SetValue(zone, masque);
+            var valeur = typeMasque?.GetProperty("value");
+            bool masqueValide = masque != null && (valeur == null || System.Convert.ToInt32(valeur.GetValue(masque)) != 0);
+            if (prop != null && masqueValide) prop.SetValue(zone, masque);
             n++;
         }
         Debug.Log($"Téléportation : {n} sols praticables équipés d'une TeleportationArea.");
