@@ -715,7 +715,10 @@ public static class GreyboxPavillonBuilder
         {
             if (System.Array.IndexOf(SolsTeleport, t.name) < 0) continue;
             if (t.GetComponent<Collider>() == null) continue;          // il faut un collider pour viser le sol
-            var zone = t.gameObject.GetComponent(type) ?? t.gameObject.AddComponent(type);
+            // Attention : dans l'éditeur, GetComponent renvoie un faux « null » (pas un vrai null C#),
+            // donc on ne peut pas utiliser ?? ici (c'était la cause de « TargetException »).
+            Component zone = t.gameObject.GetComponent(type);
+            if (zone == null) zone = t.gameObject.AddComponent(type);
             // Même réglage que celui de Sarata : calque d'interaction « Teleport » (le fournisseur de
             // téléportation du joueur est trouvé tout seul au lancement).
             var prop = type.GetProperty("interactionLayers");
