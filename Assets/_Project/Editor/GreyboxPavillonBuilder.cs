@@ -3848,15 +3848,23 @@ public static class GreyboxPavillonBuilder
     // ------------------------------------------------------------------ JOUEUR
     static void PlacePlayer(UnityEngine.SceneManagement.Scene scene)
     {
+        // On place le joueur ACTIF (dans la MainScene : « XR Origin - Joueur » de Sarata), pas l'ancien rig
+        // du modèle VR qui est désactivé. S'il n'y a aucun rig actif, on prend le premier trouvé.
+        GameObject choisi = null;
         foreach (var go in scene.GetRootGameObjects())
         {
             if (!go.name.Contains("XR Origin")) continue;
-            Undo.RecordObject(go.transform, "Placer le joueur");
-            go.transform.SetPositionAndRotation(DepartJoueur, Quaternion.Euler(0f, 180f, 0f));
-            Debug.Log($"{go.name} placé au point de départ {DepartJoueur}, dans l'entrée, face aux marches du hall.");
+            if (go.activeInHierarchy) { choisi = go; break; }
+            if (choisi == null) choisi = go;
+        }
+        if (choisi == null)
+        {
+            Debug.LogWarning($"Aucun XR Origin trouvé : place ton joueur à la main en {DepartJoueur}, rotation Y = 180.");
             return;
         }
-        Debug.LogWarning($"Aucun XR Origin trouvé : place ton joueur à la main en {DepartJoueur}, rotation Y = 180.");
+        Undo.RecordObject(choisi.transform, "Placer le joueur");
+        choisi.transform.SetPositionAndRotation(DepartJoueur, Quaternion.Euler(0f, 180f, 0f));
+        Debug.Log($"{choisi.name} placé au point de départ {DepartJoueur}, dans l'entrée, face aux marches du hall.");
     }
 
     // ------------------------------------------------------------------ SYSTÈMES DU DÉCOR
