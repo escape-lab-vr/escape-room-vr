@@ -147,10 +147,6 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 
 Le brouillard de la scène est activé avec une densité 0 : il ne faut pas le désactiver dans *Lighting > Environment*, sinon il disparaît du build Quest. Réglages dans l'Inspector de `Gaz_Ambiant` : densité maximale, durée de montée, seuils de toux et de respiration.
 
-## Utilisation de l'IA
-
-Scripts, sons provisoires et documentation produits avec l'aide de Claude (Anthropic), relus et testés par Brunel.
-
 
 ## Version 10 (Brunel)
 - Escaliers : garde-corps continus et reliés (même main courante ronde, poteaux à chaque jonction : bord du puits → 1re marche de l'escalier principal, marche d'arrivée → escalier du sous-sol). Un mur invisible suit chaque main courante (`GardeCorps`) : on ne peut plus tomber dans le puits depuis les marches. La rampe ronde du rez-de-chaussée s'arrête là où la volée passe au-dessus du bord (poteau qui monte jusque sous la volée).
