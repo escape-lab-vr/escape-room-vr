@@ -93,6 +93,7 @@ public class GameManager : MonoBehaviour
 
         if (timer != null)
         {
+            timer.DefaiteGereeParGameManager = true;
             timer.OnTempsEcoule.AddListener(LoseGame);
         }
 
@@ -233,9 +234,16 @@ public class GameManager : MonoBehaviour
 
         if (ambiance != null)
         {
-            ambiance.Decontamination();
+            ambiance.Decontamination(AfficherDefaite);
+            return;
         }
 
+        AfficherDefaite();
+    }
+
+    private void AfficherDefaite()
+    {
+        timer?.AfficherDefaite();
         ShowPanel(defeatPanel);
         onGameLost?.Invoke();
         Debug.Log("GameManager : temps écoulé, partie perdue.");

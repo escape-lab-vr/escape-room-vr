@@ -470356,6 +470356,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -23
       objectReference: {fileID: 0}
+    - target: {fileID: 6689985044947391367, guid: 1c260946cb2c2c74aba2d0f78d1ceab7, type: 3}
+      propertyPath: m_SortingOrder
+      value: 100
+      objectReference: {fileID: 0}
     - target: {fileID: 8308562822394215921, guid: 1c260946cb2c2c74aba2d0f78d1ceab7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
