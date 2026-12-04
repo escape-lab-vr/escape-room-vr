@@ -127,11 +127,22 @@ public class SequenceAmbiance : MonoBehaviour
     [ContextMenu("Décontamination (test)")]
     public void Decontamination()
     {
-        if (sonDecontamination != null) sonDecontamination.Play();
-        if (voile != null) StartCoroutine(Voile());
+        Decontamination(null);
     }
 
-    IEnumerator Voile()
+    public void Decontamination(System.Action apresVoile)
+    {
+        if (sonDecontamination != null) sonDecontamination.Play();
+        if (voile != null && isActiveAndEnabled)
+        {
+            StartCoroutine(Voile(apresVoile));
+            return;
+        }
+
+        apresVoile?.Invoke();
+    }
+
+    IEnumerator Voile(System.Action apresVoile)
     {
         if (bloc == null) bloc = new MaterialPropertyBlock();
         voile.enabled = true;
@@ -145,8 +156,7 @@ public class SequenceAmbiance : MonoBehaviour
             yield return null;
         }
 
-        voile.enabled = false;
-
+        apresVoile?.Invoke();
     }
 
     /// <summary>Nouvelle partie : tout revient au calme.</summary>

@@ -105,7 +105,8 @@ public class MinuteurJeu : MonoBehaviour
         {
             Arreter();
             OnTempsEcoule?.Invoke();
-            AfficherDefaite();
+            if (!DefaiteGereeParGameManager)
+                AfficherDefaite();
         }
     }
 
@@ -127,6 +128,8 @@ public class MinuteurJeu : MonoBehaviour
         EstEnCours = false;
         lectureAvantDemarrageAuto = false;
     }
+
+    public bool DefaiteGereeParGameManager { get; set; }
 
     public void DesactiverDemarrageAuto()
     {
