@@ -853717,6 +853717,7 @@ GameObject:
   - component: {fileID: 1929483181}
   - component: {fileID: 1929483180}
   - component: {fileID: 1929483182}
+  - component: {fileID: 1929483183}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -853825,6 +853826,20 @@ MonoBehaviour:
   spawnPosition: {x: 0, y: -0.6, z: 11.5}
   spawnYaw: 180
   maxWaitSeconds: 1
+--- !u!114 &1929483183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929483179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23c29615ec1adf443938e7ad5da98672, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjetsSansChute
+  fallDistance: 3
+  checkInterval: 0.5
 --- !u!1 &1929725965
 GameObject:
   m_ObjectHideFlags: 0
