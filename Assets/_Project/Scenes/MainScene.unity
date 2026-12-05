@@ -853718,6 +853718,7 @@ GameObject:
   - component: {fileID: 1929483180}
   - component: {fileID: 1929483182}
   - component: {fileID: 1929483183}
+  - component: {fileID: 1929483184}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -853840,6 +853841,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObjetsSansChute
   fallDistance: 3
   checkInterval: 0.5
+--- !u!114 &1929483184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929483179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e621c832f976692478a7dd0dbec817b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoyantsPortes
+  barHeight: 0.08
+  barDepth: 0.05
+  widthRatio: 0.6
+  gapAboveDoor: 0.12
+  lockedColor: {r: 1, g: 0.1, b: 0.1, a: 1}
+  openColor: {r: 0.1, g: 1, b: 0.2, a: 1}
+  glow: 3
 --- !u!1 &1929725965
 GameObject:
   m_ObjectHideFlags: 0
