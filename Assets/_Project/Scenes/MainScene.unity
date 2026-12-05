@@ -178260,6 +178260,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 932927728}
     m_Modifications:
+    - target: {fileID: 5680297582435584008, guid: 8f17fb32e429c5044a77e48df60b0aa3, type: 3}
+      propertyPath: ouverteAuDepart
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6096856478215732893, guid: 8f17fb32e429c5044a77e48df60b0aa3, type: 3}
       propertyPath: m_Name
       value: PorteLab2
@@ -579619,6 +579623,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 875985793}
     m_Modifications:
+    - target: {fileID: 2408449807847408723, guid: b05379e4e8058574992e0734651f6d3a, type: 3}
+      propertyPath: ouverteAuDepart
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5409154834183216061, guid: b05379e4e8058574992e0734651f6d3a, type: 3}
       propertyPath: m_Name
       value: PorteSortie
@@ -853704,6 +853712,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1929483181}
   - component: {fileID: 1929483180}
+  - component: {fileID: 1929483182}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -853791,6 +853800,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1929483182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929483179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b617e20250fde7d42930d6255632780d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementDepart
+  player: {fileID: 0}
+  spawnPosition: {x: 0, y: -0.6, z: 11.5}
+  spawnYaw: 180
+  maxWaitSeconds: 1
 --- !u!1 &1929725965
 GameObject:
   m_ObjectHideFlags: 0
