@@ -578,11 +578,7 @@ public static class GreyboxPavillonBuilder
         Box("Filet", reg, new Vector3(0f, top - 0.45f, -0.002f), new Vector3(1.13f, 0.005f, 0.004f), Jaune, collider: false);
 
         // Les 4 étapes, avec une pastille numérotée
-        string[,] etapes = {
-            { "1", "HALL D'ENTRÉE  ·  1 minute", "Trouve comment ouvrir la porte A." },
-            { "2", "LABO 1", "Résous les énigmes pour ouvrir la porte du Labo 2." },
-            { "3", "LABO 2", "Dernière énigme, puis code + levier : la sortie de secours s'ouvre." },
-            { "4", "DEHORS", "Rejoins le point de rassemblement : c'est gagné !" } };
+        string[,] etapes = ReglesEtapes;
         for (int e = 0; e < 4; e++)
         {
             float y = top - 0.545f - e * 0.165f;
@@ -592,7 +588,7 @@ public static class GreyboxPavillonBuilder
                  noirTxt, null, TextAlignmentOptions.Center, true, 0.8f);
             Sign($"Etape_{e}", reg, etapes[e, 1], new Vector3(0.05f, y + 0.035f, 0f), Quaternion.identity, new Vector2(1.0f, 0.06f),
                  new Color(1f, 0.86f, 0.30f), null, TextAlignmentOptions.Left, true, 0.48f);
-            Sign($"Detail_{e}", reg, etapes[e, 2], new Vector3(0.05f, y - 0.03f, 0f), Quaternion.identity, new Vector2(1.0f, 0.075f),
+            Sign($"Detail_{e}", reg, etapes[e, 2], PositionDetail(y), Quaternion.identity, TailleDetail,
                  new Color(0.92f, 0.94f, 0.97f), null, TextAlignmentOptions.Left, false, 0.40f);
         }
 
@@ -601,9 +597,9 @@ public static class GreyboxPavillonBuilder
         Sign("Texte_Victoire", reg, "VICTOIRE : tu atteins le point de rassemblement", new Vector3(-0.29f, 1.03f, 0f), Quaternion.identity,
              new Vector2(0.52f, 0.075f), Color.white, null, TextAlignmentOptions.Center, true, 0.32f);
         Box("Pastille_Defaite", reg, new Vector3(0.29f, 1.03f, -0.002f), new Vector3(0.55f, 0.09f, 0.004f), rougeM, collider: false);
-        Sign("Texte_Defaite", reg, "GAME OVER : le temps est écoulé", new Vector3(0.29f, 1.03f, 0f), Quaternion.identity,
+        Sign("Texte_Defaite", reg, ReglesDefaite, new Vector3(0.29f, 1.03f, 0f), Quaternion.identity,
              new Vector2(0.52f, 0.075f), Color.white, null, TextAlignmentOptions.Center, true, 0.32f);
-        Sign("Astuces", reg, "Le gaz s'épaissit avec le temps : fais vite !\nUne <color=#4CE07A>lumière verte</color> s'allume au-dessus de chaque porte qui s'ouvre.",
+        Sign("Astuces", reg, ReglesAstuces,
              new Vector3(0f, 0.92f, 0f), Quaternion.identity, new Vector2(1.13f, 0.09f), new Color(0.85f, 0.88f, 0.92f), null,
              TextAlignmentOptions.Center, false, 0.32f);
 
@@ -611,16 +607,118 @@ public static class GreyboxPavillonBuilder
         Box("Encadre_Commandes", reg, new Vector3(0f, 0.665f, -0.002f), new Vector3(1.15f, 0.39f, 0.004f), encadre, collider: false);
         Sign("Titre_Commandes", reg, "COMMANDES DES MANETTES", new Vector3(0f, 0.82f, 0f), Quaternion.identity, new Vector2(1.1f, 0.05f),
              jauneTxt, null, TextAlignmentOptions.Center, true, 0.38f);
-        string[] cmds = {
-            "<b>Joystick gauche</b> : avancer", "<b>Joystick droit</b> : tourner, se téléporter",
-            "<b>Grip</b> (côté) : attraper", "<b>Gâchette</b> : utiliser, appuyer",
-            "<b>Bouton A</b> : sauter", "<b>Grip</b> sur une poignée : ouvrir" };
+        string[] cmds = ReglesCommandes;
         for (int c = 0; c < cmds.Length; c++)
         {
-            float cx = c % 2 == 0 ? -0.28f : 0.29f, cy = 0.735f - (c / 2) * 0.1f;
-            Sign($"Commande_{c}", reg, cmds[c], new Vector3(cx, cy, 0f), Quaternion.identity, new Vector2(0.54f, 0.08f),
+            Sign($"Commande_{c}", reg, cmds[c], PositionCommande(c), Quaternion.identity, TailleCommande(c),
                  Color.white, null, TextAlignmentOptions.Left, false, 0.34f);
         }
+    }
+
+    // Textes du panneau des règles (partagés par la construction et par « Mettre à jour le panneau des règles »).
+    // Mis à jour le 5 décembre : temps par salle, cartes d'accès, rotation par à-coups, menu pause.
+    static readonly string[,] ReglesEtapes = {
+        { "1", "HALL D'ENTRÉE  ·  3 minutes", "Trouve les cartes d'accès cachées : elles ouvrent la porte A puis la porte du labo." },
+        { "2", "LABO 1  ·  3 min 30", "Résous l'énigme pour ouvrir la porte du Labo 2." },
+        { "3", "LABO 2  ·  3 min 30", "Dernière énigme, puis code + levier : la sortie de secours s'ouvre." },
+        { "4", "DEHORS", "Rejoins le point de rassemblement : c'est gagné !" } };
+    const string ReglesDefaite = "GAME OVER : le temps d'une salle est écoulé";
+    const string ReglesAstuces = "<b>Chaque salle a son propre chrono</b> : fais vite !\nUne <color=#4CE07A>lumière verte</color> s'allume au-dessus de chaque porte qui s'ouvre.";
+    // Ordre de lecture : la téléportation (texte long) a une ligne entière pour elle seule, sous la rotation.
+    static readonly string[] ReglesCommandes = {
+        "<b>Joystick gauche</b> : avancer", "<b>Joystick droit</b> : tourner (par à-coups)",
+        "<b>Joystick droit vers l'avant</b> : se téléporter",
+        "<b>Grip</b> (côté) : attraper", "<b>Gâchette</b> : utiliser, appuyer",
+        "<b>Bouton A</b> : sauter", "<b>Bouton Menu</b> (gauche) : pause",
+        "<b>Carte</b> sur un lecteur : ouvrir la porte" };
+
+    // Position de chaque commande : 5 lignes ; la ligne 2 (téléportation) et la dernière occupent toute la largeur.
+    static readonly (int ligne, int colonne)[] PlaceCommandes = {
+        (0, 0), (0, 1), (1, -1), (2, 0), (2, 1), (3, 0), (3, 1), (4, -1) };
+
+    static Vector3 PositionCommande(int c)
+    {
+        var place = PlaceCommandes[c];
+        float cx = place.colonne == 0 ? -0.28f : place.colonne == 1 ? 0.29f : 0f;
+        float cy = 0.765f - place.ligne * 0.064f;
+        return new Vector3(cx, cy, 0f);
+    }
+
+    static Vector2 TailleCommande(int c)
+    {
+        bool pleineLargeur = PlaceCommandes[c].colonne < 0;
+        return new Vector2(pleineLargeur ? 1.1f : 0.54f, 0.06f);
+    }
+
+    // Détail d'une étape : assez haut pour 2 lignes, pour garder les textes longs lisibles
+    static readonly Vector2 TailleDetail = new Vector2(1.0f, 0.1f);
+    static Vector3 PositionDetail(float yEtape) => new Vector3(0.05f, yEtape - 0.042f, 0f);
+
+    // Réécrit seulement les textes du panneau des règles dans la scène ouverte, sans reconstruire la greybox
+    // (les portes du GameManager et la lumière calculée restent intactes).
+    [MenuItem("Escape Lab/Mettre à jour le panneau des règles")]
+    public static void MettreAJourPanneauRegles()
+    {
+        var panneau = GameObject.Find("Panneau_Regles");
+        if (panneau == null)
+        {
+            EditorUtility.DisplayDialog("Panneau des règles", "Aucun Panneau_Regles dans la scène : construis d'abord la greybox du pavillon.", "OK");
+            return;
+        }
+        Transform reg = panneau.transform;
+        int changes = 0;
+
+        float top = 0.45f + 1.75f;   // même calcul que PanneauRegles (Y0 + H)
+        for (int e = 0; e < 4; e++)
+        {
+            changes += SetTexte(reg, $"Etape_{e}", ReglesEtapes[e, 1]);
+            changes += SetTexte(reg, $"Detail_{e}", ReglesEtapes[e, 2]);
+            Transform detail = reg.Find($"Detail_{e}");
+            if (detail != null)
+            {
+                Undo.RecordObject(detail, "Panneau des règles");
+                float y = top - 0.545f - e * 0.165f;
+                detail.localPosition = PositionDetail(y) + new Vector3(0f, 0f, -0.011f);
+                var rtd = detail.GetComponent<RectTransform>();
+                if (rtd != null) rtd.sizeDelta = TailleDetail;
+            }
+        }
+        changes += SetTexte(reg, "Texte_Defaite", ReglesDefaite);
+        changes += SetTexte(reg, "Astuces", ReglesAstuces);
+
+        // Commandes : on réutilise les textes existants et on crée ceux qui manquent (8 au lieu de 6)
+        Transform modele = reg.Find("Commande_0");
+        for (int c = 0; c < ReglesCommandes.Length; c++)
+        {
+            Transform cmd = reg.Find($"Commande_{c}");
+            if (cmd == null && modele != null)
+            {
+                cmd = Object.Instantiate(modele.gameObject, reg).transform;
+                cmd.name = $"Commande_{c}";
+                Undo.RegisterCreatedObjectUndo(cmd.gameObject, "Panneau des règles");
+            }
+            if (cmd == null) continue;
+            Undo.RecordObject(cmd, "Panneau des règles");
+            cmd.localPosition = PositionCommande(c) + new Vector3(0f, 0f, -0.011f);
+            var rt = cmd.GetComponent<RectTransform>();
+            if (rt != null) rt.sizeDelta = TailleCommande(c);
+            changes += SetTexte(reg, $"Commande_{c}", ReglesCommandes[c]);
+        }
+
+        EditorSceneManager.MarkSceneDirty(panneau.scene);
+        Debug.Log($"Panneau des règles mis à jour ({changes} textes). Pense à Ctrl+S.");
+    }
+
+    static int SetTexte(Transform parent, string nom, string texte)
+    {
+        Transform t = parent.Find(nom);
+        if (t == null) { Debug.LogWarning($"Panneau des règles : « {nom} » introuvable."); return 0; }
+        var tmp = t.GetComponent<TMP_Text>();
+        if (tmp == null) return 0;
+        Undo.RecordObject(tmp, "Panneau des règles");
+        tmp.text = texte;
+        EditorUtility.SetDirty(tmp);
+        return 1;
     }
 
     // ------------------------------------------------------------------ 2E ÉTAGE ET SOUS-SOL (même hall rond)

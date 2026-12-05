@@ -2,8 +2,11 @@
 // Rôle : gestion de projet et intégration (Allan)
 // Chef d'orchestre de la partie : il relie les énigmes (Jolin), les portes et l'ambiance (Brunel)
 // et le minuteur (Sarata).
-//   - Démarrage    : le minuteur part à l'entrée du labo, quand la fuite éclate (OnConfinement de Brunel).
-//                    Décocher « Start Timer On Lab Entry » pour le lancer dès le début de la partie.
+//   - Temps par salle (« Use Room Timers » coché) : chaque salle a son propre temps fixe, affiché dès le hall.
+//                    Hall : dès le début de la partie. Labo 1 : à l'entrée du labo (OnConfinement de Brunel).
+//                    Labo 2 : quand la porte PorteLab2 s'ouvre. Temps d'une salle écoulé -> Game Over.
+//   - Ancien mode  : « Use Room Timers » décoché -> un seul minuteur, qui part à l'entrée du labo
+//                    (ou dès le début si « Start Timer On Lab Entry » est décoché).
 //   - Références   : si Timer, Ambiance, Alarm ou Exit Door sont vides (ex. : greybox reconstruite),
 //                    le GameManager les retrouve tout seul dans la scène.
 //   - Progression  : une énigme réussie appelle PuzzleSolved(numéro) -> la porte associée s'ouvre.
@@ -25,6 +28,8 @@ using TMPro;
 public class GameManager : MonoBehaviour
 {
     public enum GameState { Playing, Won, Lost }
+
+    public enum RoomPhase { None, Hall, Lab1, Lab2 }
 
     [System.Serializable]
     public class PuzzleStep
@@ -49,8 +54,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MinuteurJeu timer;
     [Tooltip("Coché : le minuteur part à l'entrée du labo (OnConfinement). Décoché : dès le début de la partie.")]
     [SerializeField] private bool startTimerOnLabEntry = true;
-    [Tooltip("Secondes restantes à partir desquelles l'alarme passe en « fin proche ».")]
+    [Tooltip("Secondes restantes à partir desquelles l'alarme passe en « fin proche » (dans la dernière salle).")]
     [SerializeField] private float finalMinuteThreshold = 60f;
+
+    [Header("Temps par salle")]
+    [Tooltip("Coché : chaque salle a son propre temps fixe (hall, labo 1, labo 2). Décoché : un seul minuteur.")]
+    [SerializeField] private bool useRoomTimers = true;
+    [SerializeField] private float hallSeconds = 180f;
+    [SerializeField] private float lab1Seconds = 210f;
+    [SerializeField] private float lab2Seconds = 210f;
+    [Tooltip("Porte dont l'ouverture lance le temps du labo 2.")]
+    [SerializeField] private string lab2DoorName = "PorteLab2";
 
     [Header("Décor et ambiance (Brunel)")]
     [SerializeField] private SequenceAmbiance ambiance;
@@ -70,17 +84,21 @@ public class GameManager : MonoBehaviour
     public UnityEvent onGameLost;
 
     public GameState State { get; private set; } = GameState.Playing;
+    public RoomPhase CurrentRoom { get; private set; } = RoomPhase.None;
+    public float TotalElapsedSeconds => totalElapsedSeconds;
 
     private const string ExitDoorName = "PorteSortie";
 
     private bool finalMinuteTriggered;
+    private float totalElapsedSeconds;
+    private ZoneDoor lab2Door;
 
     private void Awake() // retrouve les références manquantes et prépare le minuteur avant son Start()
     {
         FindMissingReferences();
 
-        // Le minuteur ne doit pas partir tout seul s'il attend l'entrée du labo
-        if (startTimerOnLabEntry && timer != null)
+        // Le minuteur ne doit pas partir tout seul : c'est le GameManager qui le lance
+        if ((useRoomTimers || startTimerOnLabEntry) && timer != null)
         {
             timer.DesactiverDemarrageAuto();
         }
@@ -106,6 +124,12 @@ public class GameManager : MonoBehaviour
             exitDoor.OnOpened.AddListener(WinGame);
         }
 
+        if (useRoomTimers)
+        {
+            StartRoomTimers();
+            return;
+        }
+
         if (startTimerOnLabEntry && ambiance != null)
         {
             ambiance.OnConfinement.AddListener(StartTimer);
@@ -116,6 +140,85 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void StartRoomTimers() // branche les trois salles et lance le temps du hall
+    {
+        if (ambiance != null)
+        {
+            ambiance.OnConfinement.AddListener(EnterLab1);
+        }
+
+        lab2Door = FindDoorByName(lab2DoorName);
+
+        if (lab2Door != null)
+        {
+            lab2Door.OnOpened.AddListener(EnterLab2);
+        }
+
+        StartRoom(RoomPhase.Hall);
+    }
+
+    public void EnterLab1() // le joueur entre dans le labo 1 : nouveau temps
+    {
+        StartRoom(RoomPhase.Lab1);
+    }
+
+    public void EnterLab2() // la porte du labo 2 s'ouvre : nouveau temps
+    {
+        StartRoom(RoomPhase.Lab2);
+    }
+
+    private void StartRoom(RoomPhase room) // lance le temps fixe d'une salle (jamais de retour en arrière)
+    {
+        if (timer == null || State != GameState.Playing)
+        {
+            return;
+        }
+
+        if (room <= CurrentRoom)
+        {
+            return;
+        }
+
+        CurrentRoom = room;
+        finalMinuteTriggered = false;
+
+        float seconds = GetRoomSeconds(room);
+        string roomName = GetRoomName(room);
+
+        timer.DemarrerSalle(seconds, roomName);
+        Debug.Log($"GameManager : {roomName}, {seconds} s.");
+    }
+
+    private float GetRoomSeconds(RoomPhase room) // temps fixe de chaque salle
+    {
+        if (room == RoomPhase.Lab1)
+        {
+            return lab1Seconds;
+        }
+
+        if (room == RoomPhase.Lab2)
+        {
+            return lab2Seconds;
+        }
+
+        return hallSeconds;
+    }
+
+    private string GetRoomName(RoomPhase room) // nom affiché dans l'annonce du minuteur
+    {
+        if (room == RoomPhase.Lab1)
+        {
+            return "Labo 1";
+        }
+
+        if (room == RoomPhase.Lab2)
+        {
+            return "Labo 2";
+        }
+
+        return "Hall d'entrée";
+    }
+
     private void Update() // surveille la dernière minute pour déclencher l'alarme
     {
         if (State != GameState.Playing)
@@ -123,7 +226,21 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (timer == null || !timer.EstEnCours || finalMinuteTriggered)
+        if (timer == null || !timer.EstEnCours)
+        {
+            return;
+        }
+
+        // Temps total de la partie, pour l'afficher à la victoire (le menu pause met deltaTime à 0)
+        totalElapsedSeconds += Time.deltaTime;
+
+        if (finalMinuteTriggered)
+        {
+            return;
+        }
+
+        // Avec le temps par salle, l'alarme « fin proche » ne sonne que dans la dernière salle
+        if (useRoomTimers && CurrentRoom != RoomPhase.Lab2)
         {
             return;
         }
@@ -318,7 +435,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        float elapsedSeconds = timer.DureeEnSecondes - timer.TempsRestant;
+        float elapsedSeconds = useRoomTimers ? totalElapsedSeconds : timer.DureeEnSecondes - timer.TempsRestant;
         int totalSeconds = Mathf.CeilToInt(elapsedSeconds);
         int minutes = totalSeconds / 60;
         int seconds = totalSeconds % 60;
@@ -367,6 +484,12 @@ public class GameManager : MonoBehaviour
         {
             ambiance.EntreeLabo();
         }
+    }
+
+    [ContextMenu("Test : ouverture du labo 2")]
+    private void EnterLab2ForTest() // simule l'ouverture de la porte du labo 2 (temps du labo 2)
+    {
+        EnterLab2();
     }
 
     [ContextMenu("Test : temps écoulé")]

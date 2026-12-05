@@ -30,6 +30,12 @@ public class GazAmbiant : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float seuilToux = 0.2f;
     [SerializeField] Vector2 intervalleToux = new Vector2(10f, 18f);
     [SerializeField, Range(0f, 1f)] float volumeToux = 0.9f;
+    [Tooltip("Optionnel : vrais enregistrements de toux (WAV). Vide = toux synthétique.")]
+    [SerializeField] AudioClip[] touxEnregistrees;
+    [Tooltip("Dans le gaz le plus épais, la toux revient ce nombre de fois plus souvent.")]
+    [SerializeField] float accelerationToux = 3f;
+    [Tooltip("La respiration baisse pendant une toux, pour qu'on l'entende bien.")]
+    [SerializeField, Range(0f, 1f)] float respirationPendantToux = 0.15f;
     [Tooltip("À partir de ce niveau de gaz, on entend la respiration lourde du joueur.")]
     [SerializeField, Range(0f, 1f)] float seuilRespiration = 0.7f;
     [SerializeField, Range(0f, 1f)] float volumeRespiration = 0.35f;
@@ -37,14 +43,21 @@ public class GazAmbiant : MonoBehaviour
     public float Niveau { get; private set; }
 
     bool actif;
-    float debut, prochaineToux;
+    float debut, prochaineToux, finToux;
     AudioSource voixJoueur, souffle;
     AudioClip[] toux;
     Coroutine dissipation;
 
     void Awake()
     {
-        toux = new[] { SonsSynthetiques.Toux(1), SonsSynthetiques.Toux(2), SonsSynthetiques.Toux(3) };
+        // Vraies toux : celles de l'Inspector, sinon celles du dossier Assets/_Project/Audio/Resources/Toux/
+        // (chargées automatiquement, donc rien à refaire après une reconstruction de la greybox).
+        // Sinon, la toux synthétique de Brunel.
+        AudioClip[] dossierToux = Resources.LoadAll<AudioClip>("Toux");
+        if (touxEnregistrees != null && touxEnregistrees.Length > 0) toux = touxEnregistrees;
+        else if (dossierToux.Length > 0) toux = dossierToux;
+        else toux = new[] { SonsSynthetiques.Toux(1), SonsSynthetiques.Toux(2), SonsSynthetiques.Toux(3) };
+        Debug.Log($"GazAmbiant : {toux.Length} sons de toux ({(dossierToux.Length > 0 ? "vrais enregistrements" : "synthétiques ou Inspector")}).");
         AppliquerBrouillard(0f);
     }
 
@@ -125,9 +138,11 @@ public class GazAmbiant : MonoBehaviour
             if (Niveau >= Mathf.Min(seuilToux, 0.25f) && Time.time >= prochaineToux && voixJoueur != null)
             {
                 voixJoueur.volume = Mathf.Max(volumeToux, 0.85f);   // la toux doit couvrir la respiration
-                voixJoueur.PlayOneShot(toux[Random.Range(0, toux.Length)]);
-                // plus le gaz est épais, plus la toux revient souvent
-                float rapide = Mathf.Lerp(1f, 0.5f, Niveau);
+                AudioClip clip = toux[Random.Range(0, toux.Length)];
+                voixJoueur.PlayOneShot(clip);
+                finToux = Time.time + clip.length;
+                // plus le gaz est épais, plus la toux revient souvent (jusqu'à « accelerationToux » fois plus)
+                float rapide = Mathf.Lerp(1f, 1f / Mathf.Max(1f, accelerationToux), Niveau);
                 prochaineToux = Time.time + Random.Range(intervalleToux.x, intervalleToux.y) * rapide;
             }
         }
@@ -138,7 +153,9 @@ public class GazAmbiant : MonoBehaviour
             float cible = Niveau >= seuilRespiration
                 ? volumeRespiration * Mathf.InverseLerp(seuilRespiration, 1f, Niveau) + 0.1f * volumeRespiration
                 : 0f;
-            souffle.volume = Mathf.MoveTowards(souffle.volume, cible, Time.deltaTime * 0.2f);
+            if (Time.time < finToux) cible *= respirationPendantToux; // on laisse la place à la toux
+            float vitesse = Time.time < finToux ? 1.5f : 0.2f; // baisse vite pendant la toux, remonte doucement
+            souffle.volume = Mathf.MoveTowards(souffle.volume, cible, Time.deltaTime * vitesse);
             if (souffle.volume > 0.001f && !souffle.isPlaying) souffle.Play();
             if (souffle.volume <= 0.001f && souffle.isPlaying) souffle.Stop();
         }
