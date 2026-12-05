@@ -467010,6 +467010,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 7812504000000000101, guid: 1c260946cb2c2c74aba2d0f78d1ceab7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8308562822394215921, guid: 1c260946cb2c2c74aba2d0f78d1ceab7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -853748,6 +853752,11 @@ MonoBehaviour:
   timer: {fileID: 1045164227}
   startTimerOnLabEntry: 1
   finalMinuteThreshold: 60
+  useRoomTimers: 1
+  hallSeconds: 180
+  lab1Seconds: 210
+  lab2Seconds: 210
+  lab2DoorName: PorteLab2
   ambiance: {fileID: 0}
   alarm: {fileID: 0}
   exitDoor: {fileID: 0}
