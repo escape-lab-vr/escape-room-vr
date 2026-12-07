@@ -1379,10 +1379,10 @@ public static class GreyboxPavillonBuilder
 
         // ---- Mur sud (côté corridor) : blouses et lunettes près de la porte, tableau blanc, paillasse avec évier
         var ps = Group("Mur_Sud_Equipement", lab, Vector3.zero);
-        Box("Patere_Rail", ps, new Vector3(3.05f, 1.75f, 0.13f), new Vector3(1.6f, 0.04f, 0.04f), Metal, collider: false);
+        Box("Patere_Rail", ps, new Vector3(3.225f, 1.75f, 0.13f), new Vector3(1.35f, 0.04f, 0.04f), Metal, collider: false);
         var blouse = Mat("Blouse_Blanche", new Color(0.95f, 0.95f, 0.93f), 0.15f);
         for (int b = 0; b < 4; b++)
-            Blouse($"Blouse_{b}", ps, new Vector3(2.5f + b * 0.37f, 1.25f, 0.2f), false, blouse);
+            Blouse($"Blouse_{b}", ps, new Vector3(2.7f + b * 0.35f, 1.25f, 0.2f), false, blouse); // décalées : l'affiche de la trousse reste visible
         Box("Armoire_Lunettes", ps, new Vector3(4.15f, 1.45f, 0.18f), new Vector3(0.45f, 0.45f, 0.16f), Mat("Armoire_Lunettes", new Color(0.55f, 0.75f, 0.85f), 0.5f), collider: false);
         Box("Armoire_Lunettes_Vitre", ps, new Vector3(4.15f, 1.45f, 0.265f), new Vector3(0.38f, 0.38f, 0.01f), Verre, collider: false);
         for (int l = 0; l < 3; l++)
@@ -1554,17 +1554,22 @@ public static class GreyboxPavillonBuilder
         porteSortie = PlaceDoor("PorteSortie", "ZoneDoor_Double", lab, new Vector3(sx, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
         RemonterVoyant(porteSortie, 2.65f);   // au-dessus de l'enseigne « SORTIE »
         EteindreGuidage(porteSortie);         // l'enseigne SORTIE éclaire déjà : pas de halo vert en plus
-        // Enseigne SORTIE verte et lumineuse, comme les vraies enseignes de sortie au Canada
-        Sign("Sortie_Secours", lab, "SORTIE", new Vector3(sx, 2.45f, 0.12f), Quaternion.LookRotation(Vector3.back),
-             new Vector2(0.45f, 0.16f), new Color(0.0f, 0.55f, 0.22f), EmissiveMat("Enseigne_Sortie_Lumineuse", new Color(0.95f, 0.98f, 0.95f), 0.9f));
+        // Enseigne SORTIE comme celle du pavillon : boîtier en aluminium, lettres rouges éclairées de l'intérieur
+        var ens = Group("Enseigne_Sortie", lab, new Vector3(sx, 2.45f, 0f));
+        var alu = Mat("Aluminium_Enseigne", new Color(0.70f, 0.71f, 0.72f), 0.6f);
+        Box("Boitier", ens, new Vector3(0f, 0f, 0.135f), new Vector3(0.62f, 0.2f, 0.07f), alu, collider: false);
+        Box("Plaque_Lettres", ens, new Vector3(0f, 0f, 0.172f), new Vector3(0.56f, 0.15f, 0.002f),
+            EmissiveMat("Enseigne_Sortie_Fond", new Color(0.62f, 0.63f, 0.64f), 0.15f), collider: false);
+        Sign("Sortie_Secours", ens, "SORTIE", new Vector3(0f, 0f, 0.166f), Quaternion.LookRotation(Vector3.back),
+             new Vector2(0.52f, 0.15f), new Color(1f, 0.12f, 0.06f), null);
         var lumSortie = new GameObject("Lumiere_Enseigne_Sortie");
-        lumSortie.transform.SetParent(lab, false);
-        lumSortie.transform.localPosition = new Vector3(sx, 2.3f, 0.35f);
+        lumSortie.transform.SetParent(ens, false);
+        lumSortie.transform.localPosition = new Vector3(0f, -0.05f, 0.3f);
         var ls = lumSortie.AddComponent<Light>();
         ls.type = LightType.Point;
-        ls.color = new Color(0.3f, 1f, 0.45f);
-        ls.range = 1.5f;      // halo plus discret, comme le voyant des autres portes
-        ls.intensity = 0.3f;
+        ls.color = new Color(1f, 0.15f, 0.1f);   // lueur rouge discrète, plus de halo vert
+        ls.range = 1.0f;
+        ls.intensity = 0.25f;
         ls.shadows = LightShadows.None;
         ls.lightmapBakeType = LightmapBakeType.Baked;
         // Console finale (clavier + levier) juste à côté de la sortie
@@ -1573,9 +1578,9 @@ public static class GreyboxPavillonBuilder
 
         // ---- Îlot central et paillasse sous les fenêtres
         Ilot("IlotC", lab, new Vector3(xm, 0f, 4.6f), 5f, meuble, dessus, false);
-        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC", lab, new Vector3(3.2f, 0.92f, 4.3f), Liquide("Rose", new Color(0.95f, 0.35f, 0.6f)), true);
-        Verrerie("Becher", "Becher_IlotC", lab, new Vector3(6.6f, 0.92f, 4.9f), null, true);
-        RackTubes(lab, "Portoir_Tubes_Labo2", new Vector3(5.9f, 0.92f, 4.3f));
+        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC", lab, new Vector3(3.2f, 0.92f, 4.2f), Liquide("Incolore", new Color(0.85f, 0.92f, 0.95f)), true); // incolore : pas de confusion avec les fioles de l'énigme
+        Verrerie("Becher", "Becher_IlotC", lab, new Vector3(6.6f, 0.92f, 5.05f), null, true);
+        RackTubes(lab, "Portoir_Tubes_Labo2", new Vector3(5.9f, 0.92f, 4.15f));
 
         var pn = Group("Paillasse_Fenetres", lab, Vector3.zero);
         RangeeCaissons(pn, "Caisson_Nord", new Vector3(0.2f, 0f, 8.6f), Vector3.right, W - 0.4f, Vector3.back, 0.6f, meuble);
@@ -1725,11 +1730,11 @@ public static class GreyboxPavillonBuilder
         Box("Affiche_SIMDUT", lab, new Vector3(W - 0.115f, 1.8f, 7.3f), new Vector3(0.01f, 0.6f, 0.45f), TexMat("Affiche_SIMDUT", 0.45f, 0.6f), collider: false);
 
         // ---- Verrerie et petits appareils en plus (îlot et paillasse sous les fenêtres)
-        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC_2", lab, new Vector3(3.6f, 0.92f, 4.95f), Liquide("Bleu", new Color(0.2f, 0.45f, 0.9f)), true);
-        Verrerie("FlaconAmbre", "Flacon_IlotC_1", lab, new Vector3(5.2f, 0.92f, 4.95f), null, true);
-        Verrerie("FlaconBlanc", "Flacon_IlotC_2", lab, new Vector3(5.4f, 0.92f, 4.95f), null, true);
-        Verrerie("Eprouvette", "Eprouvette_IlotC", lab, new Vector3(6.9f, 0.92f, 4.3f), Liquide("Vert", new Color(0.3f, 0.8f, 0.35f)), true);
-        PortePipettes(lab, new Vector3(4.4f, 0.92f, 4.3f));
+        Verrerie("Erlenmeyer", "Erlenmeyer_IlotC_2", lab, new Vector3(3.6f, 0.92f, 5.05f), Liquide("Incolore", new Color(0.85f, 0.92f, 0.95f)), true);
+        Verrerie("FlaconAmbre", "Flacon_IlotC_1", lab, new Vector3(5.2f, 0.92f, 5.05f), null, true);
+        Verrerie("FlaconBlanc", "Flacon_IlotC_2", lab, new Vector3(5.4f, 0.92f, 5.05f), null, true);
+        Verrerie("Eprouvette", "Eprouvette_IlotC", lab, new Vector3(6.9f, 0.92f, 4.2f), Liquide("Incolore", new Color(0.85f, 0.92f, 0.95f)), true);
+        PortePipettes(lab, new Vector3(4.6f, 0.92f, 4.15f));
         Dessiccateur(pn, new Vector3(9.35f, 0.92f, 8.6f));
         for (int fl = 0; fl < 3; fl++)
             Verrerie(fl == 1 ? "FlaconBlanc" : "FlaconAmbre", $"Flacon_Paillasse_Labo2_{fl}", pn, new Vector3(6.0f + fl * 0.15f, 0.92f, 8.7f), null, true);
@@ -1835,18 +1840,19 @@ public static class GreyboxPavillonBuilder
         se.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // 5 fioles (erlenmeyers) marquées de leur lettre pour les daltoniens, dispersées dans le labo 2.
+    // 5 fioles (erlenmeyers) marquées de leur lettre pour les daltoniens, alignées au milieu de l'îlot central du labo 2.
+    // L'ordre sur la table n'est pas la solution : c'est au joueur de trouver la bonne combinaison de couleurs.
     // Identifiants FioleId (script de Jolin) : Rouge, Bleue, Jaune, Verte, Orange.
     static void FiolesEnigmeLabo2(Transform lab)
     {
         var g = Group("Enigme_Fioles_Labo2", lab, Vector3.zero);
         (string id, string lettre, Color c, Vector3 pos)[] fioles =
         {
-            ("Rouge",  "R", new Color(0.85f, 0.10f, 0.10f), new Vector3(4.2f, 0.92f, 4.9f)),   // îlot central
-            ("Orange", "O", new Color(0.98f, 0.50f, 0.05f), new Vector3(7.4f, 0.92f, 4.3f)),   // îlot central
-            ("Jaune",  "J", new Color(0.95f, 0.85f, 0.10f), new Vector3(2.8f, 0.92f, 4.9f)),   // îlot central
-            ("Verte",  "V", new Color(0.15f, 0.70f, 0.25f), new Vector3(7.6f, 0.92f, 8.55f)),  // paillasse sous les fenêtres
-            ("Bleue",  "B", new Color(0.15f, 0.35f, 0.90f), new Vector3(1.85f, 0.92f, 0.6f)),  // paillasse de l'évier
+            ("Orange", "O", new Color(0.98f, 0.50f, 0.05f), new Vector3(3.4f, 0.92f, 4.6f)),
+            ("Bleue",  "B", new Color(0.15f, 0.35f, 0.90f), new Vector3(4.2f, 0.92f, 4.6f)),
+            ("Jaune",  "J", new Color(0.95f, 0.85f, 0.10f), new Vector3(5.0f, 0.92f, 4.6f)),
+            ("Verte",  "V", new Color(0.15f, 0.70f, 0.25f), new Vector3(5.8f, 0.92f, 4.6f)),
+            ("Rouge",  "R", new Color(0.85f, 0.10f, 0.10f), new Vector3(6.6f, 0.92f, 4.6f)),
         };
         foreach (var f in fioles)
         {
@@ -4755,8 +4761,23 @@ public static class GreyboxPavillonBuilder
         go.name = name;
         go.transform.localPosition = localPos;
         go.transform.localRotation = localRot;
+        bool dbl = prefabName.Contains("Double");
+        AjusterCadre(go.transform, dbl ? 1.8f : 0.9f, dbl ? 2.2f : 2.1f);
         AjouterGuidage(go);
         return go.GetComponent<ZoneDoor>();
+    }
+
+    // Le cadre en acier et le bord de l'ouverture du mur étaient exactement au même endroit : deux faces superposées
+    // qui scintillent (« z-fighting »). On avance le cadre de 1,2 cm dans l'ouverture : il passe devant le mur.
+    static void AjusterCadre(Transform porte, float largeur, float hauteur)
+    {
+        const float r = 0.012f;
+        var g = porte.Find("Cadre_Gauche");
+        var d = porte.Find("Cadre_Droit");
+        var h = porte.Find("Cadre_Haut");
+        if (g != null) g.localPosition = new Vector3(-largeur / 2f - 0.05f + r, hauteur / 2f, 0f);
+        if (d != null) d.localPosition = new Vector3(largeur / 2f + 0.05f - r, hauteur / 2f, 0f);
+        if (h != null) h.localPosition = new Vector3(0f, hauteur + 0.05f - r, 0f);
     }
 
     // Monte le voyant d'une porte quand une plaque est posée juste au-dessus (sinon le voyant cache le texte)
