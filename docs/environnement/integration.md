@@ -153,6 +153,18 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Zones de téléportation perdues à chaque construction | Le builder ajoute une `TeleportationArea` (calque « Teleport ») sur les sols praticables | Oui |
 | Voile du Game Over | Géré par Sarata (PR #26) : le panneau de fin s'affiche par-dessus le voile | Non |
 
+**Décor et outils des énigmes (la logique des énigmes est faite par Jolin) :**
+
+| Salle | Ce que le builder installe |
+|---|---|
+| Labo 1 | Le tableau blanc affiche les consignes de l'énigme 1 : trouver les fioles Rouge, Bleue et Jaune et les verser dans le grand bécher (`BecherEnigme`). |
+| Labo 2 | Tableau des consignes (mur est, face à la porte du labo 1) : « Trouver le bon ordre — Couleurs primaires / Couleurs secondaires — 1 + 5 = 4, 3 + 5 = 2, 4 = orange ». Dessous, une paillasse avec **5 socles numérotés 1 à 5** (`Socle_Fiole_1` à `_5`, de gauche à droite face au tableau). |
+| Labo 2 | **5 fioles** marquées R, B, J, V, O (daltonisme), avec un `FioleId` : Rouge, Bleue, Jaune, Verte, Orange. Dispersées : îlot central (R, J, O), paillasse sous les fenêtres (V), paillasse de l'évier (B). |
+
+`SocleFiole.cs` (sur chaque socle) : la fiole s'aimante (XRSocketInteractor), l'anneau du socle passe au vert et les manettes vibrent. Pour vérifier l'énigme : `SocleFiole.OrdreActuel()` renvoie les 5 identifiants du socle 1 au socle 5, `SocleFiole.OrdreEst("Rouge", "Verte", "Bleue", "Orange", "Jaune")` dit si c'est la bonne solution, et l'événement `onChangement` de chaque socle prévient quand une fiole est posée ou retirée.
+
+Les rebords des tableaux blancs sont solides : on peut y reposer les feutres. Le babillard du labo 2 est déplacé plus au sud sur le mur est.
+
 **Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
 
 **Éclairage :** pour rendre l'intérieur plus ou moins lumineux sans toucher au code, utiliser **Escape Lab > Éclairage intérieur > Plus lumineux / Moins lumineux** (le calcul de la lumière se relance tout seul). La valeur de base est `ForceLumieres` dans le builder.

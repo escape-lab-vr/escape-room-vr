@@ -1395,7 +1395,7 @@ public static class GreyboxPavillonBuilder
         var tb = Group("Tableau_Blanc", lab, new Vector3(7f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(3.08f, 1.28f, 0.02f), alu, collider: false);
         var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(3f, 1.2f, 0.01f), Blanc, collider: false);
-        Box("Rebord_Feutres", tb, new Vector3(0f, -0.64f, 0.05f), new Vector3(2.6f, 0.03f, 0.08f), alu, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.64f, 0.05f), new Vector3(2.6f, 0.03f, 0.08f), alu);   // solide : on y repose les feutres
         OutilsTableau(tb, surfaceTableau, -0.61f, -0.6f, 0.5f); // feutres qui écrivent et brosse qui efface
         var face = Quaternion.LookRotation(Vector3.back);
         Sign("Notes_TP", tb, NotesTableau, new Vector3(0.45f, 0.02f, 0.02f), face, new Vector2(1.95f, 1.1f),
@@ -1587,7 +1587,10 @@ public static class GreyboxPavillonBuilder
 
         // ---- Mur est : hotte, babillard, déchets chimiques
         Hotte("Hotte_3", lab, new Vector3(W - 0.55f, 0f, 3.2f), meuble, dessus, alu, false);
-        Babillard("Babillard_Labo2", lab, new Vector3(W - 0.115f, 1.5f, 5.4f), Quaternion.LookRotation(Vector3.right), 1.4f, 0.9f);
+        Babillard("Babillard_Labo2", lab, new Vector3(W - 0.115f, 1.5f, 1.6f), Quaternion.LookRotation(Vector3.right), 1.3f, 0.85f);
+        TableauConsignesFioles(lab, new Vector3(W - 0.12f, 1.6f, 5.4f), alu);
+        PosteSoclesFioles(lab, W, meuble, dessus);
+        FiolesEnigmeLabo2(lab);
         // Déchets chimiques (déplacés du labo 1) : bac de rétention jaune, deux bidons attrapables, affiche au mur
         var dechets = Group("Dechets_Chimiques", lab, new Vector3(Labo2W - 0.45f, 0f, 7.3f));
         Box("Bac_Retention", dechets, new Vector3(0f, 0.04f, 0f), new Vector3(0.6f, 0.08f, 0.95f), Mat("Plastique_Jaune", new Color(0.98f, 0.82f, 0.05f), 0.4f));
@@ -1657,7 +1660,7 @@ public static class GreyboxPavillonBuilder
         var tb = Group("Tableau_Blanc", lab, new Vector3(8.75f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(2.08f, 1.08f, 0.02f), alu, collider: false);
         var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(2f, 1f, 0.01f), Blanc, collider: false);
-        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu);   // solide : on y repose les feutres
         OutilsTableau(tb, surfaceTableau, -0.51f, -0.5f, 0.4f);
         Sign("Notes_Analyse", tb, NotesLabo2, new Vector3(0f, 0.02f, 0.02f), sud, new Vector2(1.85f, 0.9f),
              new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.TopLeft, false, 0.6f);
@@ -1749,6 +1752,93 @@ public static class GreyboxPavillonBuilder
                        new[] { new Vector3(3f, 0f, 1.5f), new Vector3(7f, 0f, 7.5f) });
     }
 
+    // Tableau blanc des consignes de l'énigme des fioles (labo 2, mur est) : c'est le premier mur qu'on voit en
+    // entrant par la porte du labo 1. Feutres et brosse comme sur les autres tableaux, rebord solide pour les reposer.
+    const string ConsignesFioles =
+        "<b>MANIPULATION DES FIOLES</b>\n" +
+        "<size=80%>Trouver le bon ordre</size>\n\n" +
+        "<color=#B01818>Couleurs primaires</color>  –  <color=#1E4FB0>Couleurs secondaires</color>\n\n" +
+        "<size=120%>1 + 5 = 4</size>\n" +
+        "<size=120%>3 + 5 = 2</size>\n" +
+        "<size=120%>4 = orange</size>";
+
+    static void TableauConsignesFioles(Transform lab, Vector3 pos, Material alu)
+    {
+        var tb = Group("Tableau_Consignes_Fioles", lab, pos);
+        tb.localRotation = Quaternion.LookRotation(Vector3.left);   // face à l'intérieur du labo (vers l'ouest)
+        Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(1.68f, 1.08f, 0.02f), alu, collider: false);
+        var surface = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(1.6f, 1f, 0.01f), Blanc, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.45f, 0.03f, 0.08f), alu);
+        OutilsTableau(tb, surface, -0.51f, -0.45f, 0.35f);
+        Sign("Consignes", tb, ConsignesFioles, new Vector3(0f, 0.03f, 0.02f), Quaternion.LookRotation(Vector3.back),
+             new Vector2(1.45f, 0.88f), new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.Center, false, 0.9f);
+    }
+
+    // ---- Énigme du labo 2 (décor et outils ; la vérification de l'ordre est faite par Jolin)
+    // Paillasse sous le tableau des consignes : 5 socles numérotés 1 à 5 (de gauche à droite quand on fait face
+    // au tableau). Chaque socle aimante une fiole (XRSocketInteractor) et son anneau s'allume en vert.
+    static void PosteSoclesFioles(Transform lab, float W, Material meuble, Material dessus)
+    {
+        var g = Group("Enigme_Socles_Fioles", lab, Vector3.zero);
+        float x = W - 0.4f;
+        Box("Paillasse_Socles", g, new Vector3(W - 0.4f, 0.45f, 5.4f), new Vector3(0.6f, 0.9f, 1.9f), meuble);
+        Box("Dessus_Socles", g, new Vector3(W - 0.4f, 0.91f, 5.4f), new Vector3(0.64f, 0.04f, 1.94f), dessus);
+        var socleMat = Mat("Socle_Fiole", new Color(0.18f, 0.2f, 0.23f), 0.6f);
+        var anneauMat = EmissiveMat("Anneau_Socle", new Color(0.25f, 0.35f, 0.45f), 0.6f);
+        for (int n = 1; n <= 5; n++)
+        {
+            float z = 5.4f + (3 - n) * 0.34f;   // n = 1 à gauche (nord) … n = 5 à droite (sud)
+            Disc($"Base_Socle_{n}", g, new Vector3(x, 0.945f, z), 0.12f, 0.03f, socleMat, true);
+            var anneau = Disc($"Anneau_Socle_{n}", g, new Vector3(x, 0.933f, z), 0.15f, 0.008f, anneauMat, false);
+            anneau.isStatic = false;
+            // Numéro sur le bord avant de la paillasse et derrière le socle
+            Sign($"Numero_{n}", g, n.ToString(), new Vector3(W - 0.715f, 0.78f, z), Quaternion.LookRotation(Vector3.right),
+                 new Vector2(0.12f, 0.12f), Color.white, Mat("Etiquette_Socle", new Color(0.12f, 0.14f, 0.18f), 0.5f));
+            Sign($"Numero_Haut_{n}", g, n.ToString(), new Vector3(x + 0.12f, 1.0f, z), Quaternion.LookRotation(Vector3.right),
+                 new Vector2(0.08f, 0.08f), Color.black, Blanc);
+
+            var s = new GameObject($"Socle_Fiole_{n}");
+            s.transform.SetParent(g, false);
+            s.transform.localPosition = new Vector3(x, 0.96f, z);
+            var zone = s.AddComponent<SphereCollider>();
+            zone.isTrigger = true;
+            zone.radius = 0.08f;
+            zone.center = new Vector3(0f, 0.07f, 0f);
+            var socle = s.AddComponent<SocleFiole>();           // ajoute aussi le XRSocketInteractor
+            var so = new SerializedObject(socle);
+            so.FindProperty("numero").intValue = n;
+            so.FindProperty("anneau").objectReferenceValue = anneau.GetComponent<Renderer>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    // 5 fioles (erlenmeyers) marquées de leur lettre pour les daltoniens, dispersées dans le labo 2.
+    // Identifiants FioleId (script de Jolin) : Rouge, Bleue, Jaune, Verte, Orange.
+    static void FiolesEnigmeLabo2(Transform lab)
+    {
+        var g = Group("Enigme_Fioles_Labo2", lab, Vector3.zero);
+        (string id, string lettre, Color c, Vector3 pos)[] fioles =
+        {
+            ("Rouge",  "R", new Color(0.85f, 0.10f, 0.10f), new Vector3(4.2f, 0.92f, 4.9f)),   // îlot central
+            ("Orange", "O", new Color(0.98f, 0.50f, 0.05f), new Vector3(7.4f, 0.92f, 4.3f)),   // îlot central
+            ("Jaune",  "J", new Color(0.95f, 0.85f, 0.10f), new Vector3(2.8f, 0.92f, 4.9f)),   // îlot central
+            ("Verte",  "V", new Color(0.15f, 0.70f, 0.25f), new Vector3(7.6f, 0.92f, 8.55f)),  // paillasse sous les fenêtres
+            ("Bleue",  "B", new Color(0.15f, 0.35f, 0.90f), new Vector3(1.85f, 0.92f, 0.6f)),  // paillasse de l'évier
+        };
+        foreach (var f in fioles)
+        {
+            var fiole = Verrerie("Erlenmeyer", $"Fiole_{f.id}", g, f.pos, Liquide("Enigme_" + f.id, f.c), true);
+            var so = new SerializedObject(fiole.AddComponent<FioleId>());
+            so.FindProperty("id").stringValue = f.id;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            // Lettre des deux côtés de la fiole (accessibilité : daltonisme)
+            Sign("Lettre_Avant", fiole.transform, f.lettre, new Vector3(0f, 0.04f, 0.037f), Quaternion.LookRotation(Vector3.back),
+                 new Vector2(0.035f, 0.035f), Color.black, Blanc);
+            Sign("Lettre_Arriere", fiole.transform, f.lettre, new Vector3(0f, 0.04f, -0.037f), Quaternion.LookRotation(Vector3.forward),
+                 new Vector2(0.035f, 0.035f), Color.black, Blanc);
+        }
+    }
+
     const string NotesLabo2 =
         "<b>Analyse par spectrophotométrie</b>\n" +
         "Loi de Beer-Lambert :  A = ε · l · c\n\n" +
@@ -1758,16 +1848,13 @@ public static class GreyboxPavillonBuilder
         "• Rincer la cuve à l'eau distillée\n\n" +
         "<color=#B01818>Gants et lunettes obligatoires</color>";
 
+    // Tableau blanc du labo 1 : consignes de l'énigme 1 (logique : BecherEnigme, Jolin)
     const string NotesTableau =
-        "<b>TP 4 — Synthèse de l'aspirine</b>\n" +
-        "C<sub>7</sub>H<sub>6</sub>O<sub>3</sub> + C<sub>4</sub>H<sub>6</sub>O<sub>3</sub>  →  C<sub>9</sub>H<sub>8</sub>O<sub>4</sub> + CH<sub>3</sub>COOH\n" +
-        "acide salicylique   anhydride acétique      aspirine\n\n" +
-        "• Acide salicylique : 2,00 g (14,5 mmol)\n" +
-        "• Anhydride acétique : 5,0 mL   • H<sub>2</sub>SO<sub>4</sub> : 5 gouttes\n" +
-        "• Chauffer 15 min à 80 °C, puis bain de glace\n" +
-        "• Rendement théorique : 2,61 g   (M = 180,16 g/mol)\n" +
-        "• T<sub>fusion</sub> attendue : 135 °C\n\n" +
-        "<color=#B01818>ATTENTION : sous la hotte · gants nitrile · lunettes</color>";
+        "<b>ÉNIGME — LE MÉLANGE SECRET</b>\n\n" +
+        "Trouver les trois fioles uniques :\n" +
+        "<color=#B01818>Rouge</color>, <color=#1E4FB0>Bleue</color> et <color=#B08A00>Jaune</color>.\n\n" +
+        "Les verser dans le grand bécher pour obtenir\n" +
+        "le mélange secret qui ouvre la porte.";
 
     // Fenêtres du mur nord : allège, trumeaux peints, cadres en aluminium, imposte, appuis et stores vénitiens
     static void BuildFenetresLabo(Transform lab, Material alu)
