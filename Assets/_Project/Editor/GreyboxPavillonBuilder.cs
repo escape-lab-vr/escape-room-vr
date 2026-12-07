@@ -1308,7 +1308,8 @@ public static class GreyboxPavillonBuilder
                 Box("Plinthe_Est_Nord", lab, new Vector3(12f + sx * 0.11f, 0.05f, (zb + 9f) / 2f), new Vector3(0.02f, 0.1f, 9f - zb), Plinthe, collider: false);
             }
             // Porte ZoneDoor : s'ouvre vers l'est (vers le labo 2). Allan l'ajoute à la liste des énigmes du GameManager.
-            PlaceDoor("PorteLab2", "ZoneDoor_Simple", lab, new Vector3(12f, 0f, PorteLab2Z), Quaternion.Euler(0f, 90f, 0f));
+            var porteLab2 = PlaceDoor("PorteLab2", "ZoneDoor_Simple", lab, new Vector3(12f, 0f, PorteLab2Z), Quaternion.Euler(0f, 90f, 0f));
+            RemonterVoyant(porteLab2, 2.52f);   // au-dessus de la plaque « LABO 2 »
             Sign("Plaque_Labo2", lab, "LABO 2", new Vector3(11.885f, 2.3f, PorteLab2Z), Quaternion.LookRotation(Vector3.right),
                  new Vector2(0.5f, 0.12f), Color.white, Mat("Plaque_Brune", new Color(0.30f, 0.20f, 0.14f), 0.4f));
         }
@@ -1551,6 +1552,8 @@ public static class GreyboxPavillonBuilder
         // ---- Sortie de secours (ZoneDoor double, s'ouvre vers le dehors). Le GameManager la trouve par son nom « PorteSortie ».
         float sx = SortieX - Labo2Origin.x;
         porteSortie = PlaceDoor("PorteSortie", "ZoneDoor_Double", lab, new Vector3(sx, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+        RemonterVoyant(porteSortie, 2.65f);   // au-dessus de l'enseigne « SORTIE »
+        EteindreGuidage(porteSortie);         // l'enseigne SORTIE éclaire déjà : pas de halo vert en plus
         // Enseigne SORTIE verte et lumineuse, comme les vraies enseignes de sortie au Canada
         Sign("Sortie_Secours", lab, "SORTIE", new Vector3(sx, 2.45f, 0.12f), Quaternion.LookRotation(Vector3.back),
              new Vector2(0.45f, 0.16f), new Color(0.0f, 0.55f, 0.22f), EmissiveMat("Enseigne_Sortie_Lumineuse", new Color(0.95f, 0.98f, 0.95f), 0.9f));
@@ -1560,8 +1563,8 @@ public static class GreyboxPavillonBuilder
         var ls = lumSortie.AddComponent<Light>();
         ls.type = LightType.Point;
         ls.color = new Color(0.3f, 1f, 0.45f);
-        ls.range = 2.5f;
-        ls.intensity = 0.8f;
+        ls.range = 1.5f;      // halo plus discret, comme le voyant des autres portes
+        ls.intensity = 0.3f;
         ls.shadows = LightShadows.None;
         ls.lightmapBakeType = LightmapBakeType.Baked;
         // Console finale (clavier + levier) juste à côté de la sortie
@@ -4754,6 +4757,34 @@ public static class GreyboxPavillonBuilder
         go.transform.localRotation = localRot;
         AjouterGuidage(go);
         return go.GetComponent<ZoneDoor>();
+    }
+
+    // Monte le voyant d'une porte quand une plaque est posée juste au-dessus (sinon le voyant cache le texte)
+    static void RemonterVoyant(ZoneDoor porte, float hauteur)
+    {
+        if (porte == null) return;
+
+        Transform voyant = porte.transform.Find("Voyant");
+        if (voyant == null) return;
+
+        Vector3 position = voyant.localPosition;
+        position.y = hauteur;
+        voyant.localPosition = position;
+    }
+
+    // Coupe la lumière verte de guidage d'une porte (elle reste dans la scène, mais n'éclaire plus)
+    static void EteindreGuidage(ZoneDoor porte)
+    {
+        if (porte == null) return;
+
+        Transform guidage = porte.transform.Find("Lumiere_Guidage");
+        if (guidage == null) return;
+
+        Light lumiere = guidage.GetComponent<Light>();
+        if (lumiere == null) return;
+
+        lumiere.intensity = 0f;
+        lumiere.range = 0f;
     }
 
     // Lumière verte au-dessus de la porte, allumée quand elle se déverrouille (+ petite vibration des manettes)
