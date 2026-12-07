@@ -6,6 +6,8 @@ public class FioleId : MonoBehaviour
     public string Id => id;
     public LiquideVersable Liquide { get; private set; }
 
+    public void SetId(string nouvelId) { id = nouvelId; }
+
     private void Awake()
     {
         Liquide = GetComponentInChildren<LiquideVersable>();
