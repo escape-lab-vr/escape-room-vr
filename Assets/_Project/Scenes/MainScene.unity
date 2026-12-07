@@ -449811,6 +449811,17 @@ MonoBehaviour:
   lumiereVerte: {fileID: 1295942519}
   amplitude: 0.3
   dureeVibration: 0.15
+--- !u!114 &1025168576 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2408449807847408723, guid: b05379e4e8058574992e0734651f6d3a, type: 3}
+  m_PrefabInstance: {fileID: 1025168572}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025168574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0227958badee547684f28e03351f7efd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneDoor
 --- !u!1 &1025307980
 GameObject:
   m_ObjectHideFlags: 0
@@ -652347,7 +652358,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8740353050975888883, guid: 889e557e103895d4b8929eeec900f965, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -831703,6 +831714,73 @@ MonoBehaviour:
   angleSeuil: 60
   dureeVidage: 5
   son: {fileID: 0}
+--- !u!1 &1889423566
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1889423568}
+  - component: {fileID: 1889423567}
+  m_Layer: 0
+  m_Name: Enigme3_Controleur
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1889423567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889423566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1840546e58d02a848a6a88efc72b83c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrdreFiolesEnigme
+  ordreAttendu:
+  - Rouge
+  - Verte
+  - Bleue
+  - Orange
+  - Jaune
+  sonErreur: {fileID: 0}
+  anneaux: []
+  onResolu:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1929483180}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: PuzzleSolved
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 3
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!4 &1889423568
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889423566}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1889536289
 GameObject:
   m_ObjectHideFlags: 0
@@ -854277,6 +854355,12 @@ MonoBehaviour:
     isSolved: 0
   - name: Fioles
     doorToOpen: {fileID: 12034306}
+    onSolved:
+      m_PersistentCalls:
+        m_Calls: []
+    isSolved: 0
+  - name: Ordre des fioles
+    doorToOpen: {fileID: 1025168576}
     onSolved:
       m_PersistentCalls:
         m_Calls: []
@@ -962422,3 +962506,4 @@ SceneRoots:
   - {fileID: 1782238780}
   - {fileID: 188365728}
   - {fileID: 332991660}
+  - {fileID: 1889423568}
