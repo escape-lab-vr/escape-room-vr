@@ -1788,12 +1788,14 @@ public static class GreyboxPavillonBuilder
         Box("Dessus_Socles", g, new Vector3(W - 0.4f, 0.91f, 5.4f), new Vector3(0.64f, 0.04f, 1.94f), dessus);
         var socleMat = Mat("Socle_Fiole", new Color(0.18f, 0.2f, 0.23f), 0.6f);
         var anneauMat = EmissiveMat("Anneau_Socle", new Color(0.25f, 0.35f, 0.45f), 0.6f);
+        var anneaux = new Renderer[5];
         for (int n = 1; n <= 5; n++)
         {
             float z = 5.4f + (3 - n) * 0.34f;   // n = 1 à gauche (nord) … n = 5 à droite (sud)
             Disc($"Base_Socle_{n}", g, new Vector3(x, 0.945f, z), 0.12f, 0.03f, socleMat, true);
             var anneau = Disc($"Anneau_Socle_{n}", g, new Vector3(x, 0.933f, z), 0.15f, 0.008f, anneauMat, false);
             anneau.isStatic = false;
+            anneaux[n - 1] = anneau.GetComponent<Renderer>();
             // Numéro sur le bord avant de la paillasse et derrière le socle
             Sign($"Numero_{n}", g, n.ToString(), new Vector3(W - 0.715f, 0.78f, z), Quaternion.LookRotation(Vector3.right),
                  new Vector2(0.12f, 0.12f), Color.white, Mat("Etiquette_Socle", new Color(0.12f, 0.14f, 0.18f), 0.5f));
@@ -1813,6 +1815,24 @@ public static class GreyboxPavillonBuilder
             so.FindProperty("anneau").objectReferenceValue = anneau.GetComponent<Renderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // Contrôleur de l'énigme 3 (script OrdreFiolesEnigme de Jolin) : vérifie l'ordre quand les 5 fioles sont posées,
+        // fait clignoter les anneaux en rouge si l'ordre est faux. Allan relie onResolu à la porte de sortie.
+        var ctrl = new GameObject("Enigme3_Controleur");
+        ctrl.transform.SetParent(g, false);
+        ctrl.transform.localPosition = new Vector3(x, 1.0f, 5.4f);
+        var bip = ctrl.AddComponent<AudioSource>();
+        bip.playOnAwake = false;
+        bip.spatialBlend = 1f;               // son 3D : il vient des socles
+        bip.minDistance = 1f;
+        bip.maxDistance = 12f;
+        bip.volume = 0.8f;
+        ctrl.AddComponent<SonErreurSynth>(); // fabrique le son d'erreur au lancement
+        var enigme = ctrl.AddComponent<OrdreFiolesEnigme>();
+        enigme.Configurer(anneaux);
+        var se = new SerializedObject(enigme);
+        se.FindProperty("sonErreur").objectReferenceValue = bip;
+        se.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // 5 fioles (erlenmeyers) marquées de leur lettre pour les daltoniens, dispersées dans le labo 2.
