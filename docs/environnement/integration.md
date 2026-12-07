@@ -153,6 +153,8 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 | Zones de téléportation perdues à chaque construction | Le builder ajoute une `TeleportationArea` (calque « Teleport ») sur les sols praticables | Oui |
 | Voile du Game Over | Géré par Sarata (PR #26) : le panneau de fin s'affiche par-dessus le voile | Non |
 
+**Labo 2 — tableau des consignes de l'énigme des fioles :** sur le mur est, face à la porte qui vient du labo 1, un tableau blanc affiche « Manipulation des fioles — Trouver le bon ordre — Couleurs primaires / Couleurs secondaires — 1 + 5 = 4, 3 + 5 = 2, 4 = orange ». Il a ses feutres et sa brosse, et son rebord est solide : on peut y reposer les feutres (même chose pour les tableaux des deux labos). Le babillard du labo 2 est déplacé plus au sud sur le même mur.
+
 **Réverbération par pièce (audio 3D) :** `ReverbPieces.cs` crée tout seul, au lancement, une zone `AudioReverbZone` par pièce : hall (*Stoneroom*, longue réverbération), corridor (*Hallway*), labos 1 et 2 (*Room*, son sec). Dehors, aucune zone : le son reste sec. Rien à faire dans la MainScene. Pour régler une pièce, modifier le tableau `Zones` du script.
 
 **Éclairage :** pour rendre l'intérieur plus ou moins lumineux sans toucher au code, utiliser **Escape Lab > Éclairage intérieur > Plus lumineux / Moins lumineux** (le calcul de la lumière se relance tout seul). La valeur de base est `ForceLumieres` dans le builder.

@@ -1395,7 +1395,7 @@ public static class GreyboxPavillonBuilder
         var tb = Group("Tableau_Blanc", lab, new Vector3(7f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(3.08f, 1.28f, 0.02f), alu, collider: false);
         var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(3f, 1.2f, 0.01f), Blanc, collider: false);
-        Box("Rebord_Feutres", tb, new Vector3(0f, -0.64f, 0.05f), new Vector3(2.6f, 0.03f, 0.08f), alu, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.64f, 0.05f), new Vector3(2.6f, 0.03f, 0.08f), alu);   // solide : on y repose les feutres
         OutilsTableau(tb, surfaceTableau, -0.61f, -0.6f, 0.5f); // feutres qui écrivent et brosse qui efface
         var face = Quaternion.LookRotation(Vector3.back);
         Sign("Notes_TP", tb, NotesTableau, new Vector3(0.45f, 0.02f, 0.02f), face, new Vector2(1.95f, 1.1f),
@@ -1587,7 +1587,8 @@ public static class GreyboxPavillonBuilder
 
         // ---- Mur est : hotte, babillard, déchets chimiques
         Hotte("Hotte_3", lab, new Vector3(W - 0.55f, 0f, 3.2f), meuble, dessus, alu, false);
-        Babillard("Babillard_Labo2", lab, new Vector3(W - 0.115f, 1.5f, 5.4f), Quaternion.LookRotation(Vector3.right), 1.4f, 0.9f);
+        Babillard("Babillard_Labo2", lab, new Vector3(W - 0.115f, 1.5f, 1.6f), Quaternion.LookRotation(Vector3.right), 1.3f, 0.85f);
+        TableauConsignesFioles(lab, new Vector3(W - 0.12f, 1.6f, 5.4f), alu);
         // Déchets chimiques (déplacés du labo 1) : bac de rétention jaune, deux bidons attrapables, affiche au mur
         var dechets = Group("Dechets_Chimiques", lab, new Vector3(Labo2W - 0.45f, 0f, 7.3f));
         Box("Bac_Retention", dechets, new Vector3(0f, 0.04f, 0f), new Vector3(0.6f, 0.08f, 0.95f), Mat("Plastique_Jaune", new Color(0.98f, 0.82f, 0.05f), 0.4f));
@@ -1657,7 +1658,7 @@ public static class GreyboxPavillonBuilder
         var tb = Group("Tableau_Blanc", lab, new Vector3(8.75f, 1.6f, 0.12f));
         Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(2.08f, 1.08f, 0.02f), alu, collider: false);
         var surfaceTableau = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(2f, 1f, 0.01f), Blanc, collider: false);
-        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.8f, 0.03f, 0.08f), alu);   // solide : on y repose les feutres
         OutilsTableau(tb, surfaceTableau, -0.51f, -0.5f, 0.4f);
         Sign("Notes_Analyse", tb, NotesLabo2, new Vector3(0f, 0.02f, 0.02f), sud, new Vector2(1.85f, 0.9f),
              new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.TopLeft, false, 0.6f);
@@ -1747,6 +1748,28 @@ public static class GreyboxPavillonBuilder
         Box("Plafond_Labo2", plafonds, Labo2Origin + new Vector3(xm, LabH + 0.025f, 4.5f), new Vector3(W, 0.05f, 9f), Dalles, collider: false);
         CeilingDetails(lab, LabH, new[] { 2f, 5f, 8f }, new[] { 4.5f },
                        new[] { new Vector3(3f, 0f, 1.5f), new Vector3(7f, 0f, 7.5f) });
+    }
+
+    // Tableau blanc des consignes de l'énigme des fioles (labo 2, mur est) : c'est le premier mur qu'on voit en
+    // entrant par la porte du labo 1. Feutres et brosse comme sur les autres tableaux, rebord solide pour les reposer.
+    const string ConsignesFioles =
+        "<b>MANIPULATION DES FIOLES</b>\n" +
+        "<size=80%>Trouver le bon ordre</size>\n\n" +
+        "<color=#B01818>Couleurs primaires</color>  –  <color=#1E4FB0>Couleurs secondaires</color>\n\n" +
+        "<size=120%>1 + 5 = 4</size>\n" +
+        "<size=120%>3 + 5 = 2</size>\n" +
+        "<size=120%>4 = orange</size>";
+
+    static void TableauConsignesFioles(Transform lab, Vector3 pos, Material alu)
+    {
+        var tb = Group("Tableau_Consignes_Fioles", lab, pos);
+        tb.localRotation = Quaternion.LookRotation(Vector3.left);   // face à l'intérieur du labo (vers l'ouest)
+        Box("Cadre", tb, new Vector3(0f, 0f, -0.005f), new Vector3(1.68f, 1.08f, 0.02f), alu, collider: false);
+        var surface = Box("Surface", tb, new Vector3(0f, 0f, 0.008f), new Vector3(1.6f, 1f, 0.01f), Blanc, collider: false);
+        Box("Rebord_Feutres", tb, new Vector3(0f, -0.54f, 0.05f), new Vector3(1.45f, 0.03f, 0.08f), alu);
+        OutilsTableau(tb, surface, -0.51f, -0.45f, 0.35f);
+        Sign("Consignes", tb, ConsignesFioles, new Vector3(0f, 0.03f, 0.02f), Quaternion.LookRotation(Vector3.back),
+             new Vector2(1.45f, 0.88f), new Color(0.08f, 0.12f, 0.45f), null, TextAlignmentOptions.Center, false, 0.9f);
     }
 
     const string NotesLabo2 =
