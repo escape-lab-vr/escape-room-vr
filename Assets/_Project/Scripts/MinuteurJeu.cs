@@ -123,6 +123,20 @@ public class MinuteurJeu : MonoBehaviour
         AnnoncerDepartChrono();
     }
 
+    // Démarre le chrono d'une salle avec son propre temps (appelé par le GameManager d'Allan).
+    public void DemarrerSalle(float duree, string nomSalle)
+    {
+        if (partieTerminee)
+            return;
+
+        lectureAvantDemarrageAuto = false;
+        tempsRestant = Mathf.Max(0f, duree);
+        EstEnCours = true;
+        AfficherTemps();
+        AfficherChrono(true);
+        AfficherAnnonce($"{nomSalle}\nIl te reste {FormaterDuree(tempsRestant)}.");
+    }
+
     public void Arreter()
     {
         EstEnCours = false;
@@ -191,24 +205,25 @@ public class MinuteurJeu : MonoBehaviour
 
     private void AnnoncerDepartChrono()
     {
-        int secondes = Mathf.CeilToInt(tempsRestant);
-        string duree;
+        string duree = FormaterDuree(tempsRestant);
+
+        AfficherAnnonce($"Compte à rebours lancé !\nIl te reste {duree} pour évacuer.");
+    }
+
+    private static string FormaterDuree(float dureeEnSecondes)
+    {
+        int secondes = Mathf.CeilToInt(dureeEnSecondes);
 
         if (secondes >= 60 && secondes % 60 == 0)
         {
             int minutes = secondes / 60;
-            duree = minutes == 1 ? "1 minute" : $"{minutes} minutes";
-        }
-        else if (secondes < 60)
-        {
-            duree = secondes == 1 ? "1 seconde" : $"{secondes} secondes";
-        }
-        else
-        {
-            duree = $"{secondes / 60} min {secondes % 60} s";
+            return minutes == 1 ? "1 minute" : $"{minutes} minutes";
         }
 
-        AfficherAnnonce($"Compte à rebours lancé !\nIl te reste {duree} pour évacuer.");
+        if (secondes < 60)
+            return secondes == 1 ? "1 seconde" : $"{secondes} secondes";
+
+        return $"{secondes / 60} min {secondes % 60} s";
     }
 
     private void AfficherAnnonce(string message)
