@@ -1,6 +1,6 @@
 // SonsSynthetiques.cs
 // Rôle : environnement et systèmes (Brunel)
-// Sons fabriqués par le code au lancement : explosion, verre brisé, toux, respiration, savon, papier, tissu.
+// Sons fabriqués par le code au lancement : explosion, verre brisé, toux, respiration, savon, papier, tissu, erreur.
 // Aucun fichier audio à ajouter au projet.
 // Emplacement : Assets/_Project/Scripts/Environnement/SonsSynthetiques.cs
 
@@ -146,6 +146,25 @@ public static class SonsSynthetiques
 
     /// <summary>Frottement de tissu : on enfile la blouse ou on met les lunettes (0,4 s).</summary>
     public static AudioClip Frottement() => Souffle("Frottement_Synth", 0.4f, 0.25f, 9f, 31);
+
+    /// <summary>Signal d'erreur : deux bips graves qui descendent (0,6 s), quand l'ordre des fioles est faux.</summary>
+    public static AudioClip Erreur()
+    {
+        int n = (int)(Freq * 0.6f);
+        var d = new float[n];
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Freq;
+            bool second = t >= 0.3f;
+            float tb = second ? t - 0.3f : t;
+            if (tb > 0.24f) continue;                       // petit silence entre les deux bips
+            float f = second ? 196f : 262f;                 // sol puis do grave : « non »
+            float env = Mathf.Clamp01(tb / 0.01f) * Mathf.Clamp01((0.24f - tb) / 0.03f);
+            float onde = Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * 3f * f * t); // son de buzzer
+            d[i] = Mathf.Clamp(0.45f * env * onde, -1f, 1f);
+        }
+        return Creer("Erreur_Synth", d);
+    }
 
     static AudioClip Souffle(string nom, float duree, float coupure, float decroissance, int graine)
     {
