@@ -15,6 +15,8 @@
 //                    -> minuteur arrêté, temps affiché. Option : gagner dès que la porte de sortie s'ouvre.
 //   - Échec        : le temps est écoulé -> décontamination.
 //   - Recommencer  : RestartGame() recharge la scène.
+//   - Explosions   : « Final Explosions » coché -> explosion avant la décontamination (Game Over)
+//                    et pavillon qui explose derrière le joueur (victoire). Voir FinalExplosion.cs.
 // Brancher une énigme (sans code) : sur son événement de réussite, cliquer +, glisser le GameManager,
 // choisir GameManager -> PuzzleSolved (int) et entrer le numéro de l'énigme (0 = la première).
 // Tester sans énigme : en mode Play, clic droit sur le composant -> « Test : réussir l'énigme suivante ».
@@ -79,6 +81,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMP_Text victoryTimeText;
     [SerializeField] private GameObject defeatPanel;
 
+    [Header("Explosions de fin")]
+    [Tooltip("Coché : explosion au Game Over (avant la décontamination) et le pavillon explose derrière le joueur à la victoire.")]
+    [SerializeField] private bool finalExplosions = true;
+
     [Header("Événements")]
     public UnityEvent onGameWon;
     public UnityEvent onGameLost;
@@ -92,6 +98,7 @@ public class GameManager : MonoBehaviour
     private bool finalMinuteTriggered;
     private float totalElapsedSeconds;
     private ZoneDoor lab2Door;
+    private FinalExplosion finalExplosion;
 
     private void Awake() // retrouve les références manquantes et prépare le minuteur avant son Start()
     {
@@ -101,6 +108,23 @@ public class GameManager : MonoBehaviour
         if ((useRoomTimers || startTimerOnLabEntry) && timer != null)
         {
             timer.DesactiverDemarrageAuto();
+        }
+
+        PrepareFinalExplosion();
+    }
+
+    private void PrepareFinalExplosion() // ajoute les explosions de fin si la case est cochée
+    {
+        if (!finalExplosions)
+        {
+            return;
+        }
+
+        finalExplosion = GetComponent<FinalExplosion>();
+
+        if (finalExplosion == null)
+        {
+            finalExplosion = gameObject.AddComponent<FinalExplosion>();
         }
     }
 
@@ -336,6 +360,12 @@ public class GameManager : MonoBehaviour
 
         ShowVictoryTime();
         ShowPanel(victoryPanel);
+
+        if (finalExplosion != null)
+        {
+            finalExplosion.PlayVictory();
+        }
+
         onGameWon?.Invoke();
         Debug.Log("GameManager : victoire !");
     }
@@ -349,6 +379,17 @@ public class GameManager : MonoBehaviour
 
         State = GameState.Lost;
 
+        if (finalExplosion != null)
+        {
+            finalExplosion.PlayDefeat(StartDecontamination);
+            return;
+        }
+
+        StartDecontamination();
+    }
+
+    private void StartDecontamination() // voile de décontamination, puis écran de défaite
+    {
         if (ambiance != null)
         {
             ambiance.Decontamination(AfficherDefaite);
