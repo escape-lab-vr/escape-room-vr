@@ -1559,8 +1559,8 @@ public static class GreyboxPavillonBuilder
         EteindreGuidage(porteSortie);         // l'enseigne SORTIE éclaire déjà : pas de halo vert en plus
         // Enseigne SORTIE comme celle du pavillon : boîtier en aluminium, lettres rouges éclairées de l'intérieur
         var ens = Group("Enseigne_Sortie", lab, new Vector3(sx, 2.45f, 0f));
-        var alu = Mat("Aluminium_Enseigne", new Color(0.70f, 0.71f, 0.72f), 0.6f);
-        Box("Boitier", ens, new Vector3(0f, 0f, 0.135f), new Vector3(0.62f, 0.2f, 0.07f), alu, collider: false);
+        var aluEnseigne = Mat("Aluminium_Enseigne", new Color(0.70f, 0.71f, 0.72f), 0.6f);
+        Box("Boitier", ens, new Vector3(0f, 0f, 0.135f), new Vector3(0.62f, 0.2f, 0.07f), aluEnseigne, collider: false);
         Box("Plaque_Lettres", ens, new Vector3(0f, 0f, 0.172f), new Vector3(0.56f, 0.15f, 0.002f),
             EmissiveMat("Enseigne_Sortie_Fond", new Color(0.62f, 0.63f, 0.64f), 0.15f), collider: false);
         Sign("Sortie_Secours", ens, "SORTIE", new Vector3(0f, 0f, 0.166f), Quaternion.LookRotation(Vector3.back),
