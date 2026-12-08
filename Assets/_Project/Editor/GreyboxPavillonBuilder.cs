@@ -9,7 +9,6 @@
 // Convention : 1 unité = 1 mètre, x vers l'est, z vers le nord, y vers le haut.
 
 using System.Collections.Generic;
-using System.Reflection;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -4795,7 +4794,9 @@ public static class GreyboxPavillonBuilder
 
         var becher = Verrerie("Becher", "Becher_Enigme", g, new Vector3(5.55f, 0.94f, 2.55f), null, true);
         becher.transform.localScale = Vector3.one * 2f;   // grand bécher, comme dans la consigne du tableau
-        becher.AddComponent<BecherEnigme>();
+        var enigme = new SerializedObject(becher.AddComponent<BecherEnigme>());
+        enigme.FindProperty("rayonDetection").floatValue = 0.5f;   // grand bécher : la fiole penchée au-dessus reste dans la zone
+        enigme.ApplyModifiedPropertiesWithoutUndo();
 
         (string id, Color c, float x)[] fioles =
         {
@@ -4839,22 +4840,38 @@ public static class GreyboxPavillonBuilder
         Debug.Log("Greybox : portes et énigmes reliées au GameManager.");
     }
 
-    static void BrancherEnigme<T>(GameManager gm, int index) where T : MonoBehaviour
+    // Ajoute « GameManager.PuzzleSolved(index) » à l'événement onResolu de chaque énigme T de la scène.
+    // On passe par les propriétés sérialisées : sur un composant tout juste ajouté par le builder, l'événement
+    // n'existe pas encore côté C#, alors que sa version sérialisée, elle, existe toujours.
+    static void BrancherEnigme<T>(GameManager gm, int index) where T : MonoBehaviour   // relie une énigme au GameManager
     {
-        var champ = typeof(T).GetField("onResolu", BindingFlags.NonPublic | BindingFlags.Instance);
-        if (champ == null) return;
+        string typeCible = $"{typeof(GameManager).FullName}, {typeof(GameManager).Assembly.GetName().Name}";
 
         foreach (var enigme in Object.FindObjectsByType<T>(FindObjectsSortMode.None))
         {
-            var evt = champ.GetValue(enigme) as UnityEvent;
-            if (evt == null) continue;
+            var so = new SerializedObject(enigme);
+            var appels = so.FindProperty("onResolu.m_PersistentCalls.m_Calls");
+            if (appels == null) continue;
 
             bool dejaRelie = false;
-            for (int k = 0; k < evt.GetPersistentEventCount(); k++)
-                if (evt.GetPersistentTarget(k) == gm) dejaRelie = true;
+            for (int k = 0; k < appels.arraySize; k++)
+            {
+                var appel = appels.GetArrayElementAtIndex(k);
+                if (appel.FindPropertyRelative("m_Target").objectReferenceValue == gm) dejaRelie = true;
+            }
+            if (dejaRelie) continue;
 
-            if (!dejaRelie) UnityEventTools.AddIntPersistentListener(evt, gm.PuzzleSolved, index);
-            EditorUtility.SetDirty(enigme);
+            appels.arraySize = appels.arraySize + 1;
+            var nouvel = appels.GetArrayElementAtIndex(appels.arraySize - 1);
+            nouvel.FindPropertyRelative("m_Target").objectReferenceValue = gm;
+            nouvel.FindPropertyRelative("m_TargetAssemblyTypeName").stringValue = typeCible;
+            nouvel.FindPropertyRelative("m_MethodName").stringValue = "PuzzleSolved";
+            nouvel.FindPropertyRelative("m_Mode").intValue = (int)PersistentListenerMode.Int;
+            nouvel.FindPropertyRelative("m_Arguments.m_IntArgument").intValue = index;
+            nouvel.FindPropertyRelative("m_CallState").intValue = (int)UnityEventCallState.RuntimeOnly;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Debug.Log($"Greybox : {enigme.name} relié au GameManager (énigme {index}).");
         }
     }
 
