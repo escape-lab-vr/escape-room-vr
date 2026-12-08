@@ -4,6 +4,7 @@
 // Chaque battant peut pivoter (rotations) et/ou glisser (deplacements).
 //   - Verrouillée au départ : voyant rouge, les battants bloquent le passage et la téléportation.
 //   - Open() : appelée par l'énigme de la zone (événement OnSolved de Jolin). Son + glissement + voyant vert.
+//     Dès l'ouverture, les battants n'ont plus de collision : le joueur passe sans accrocher la porte.
 //   - ResetDoor() : revient à l'état verrouillé (nouvelle partie).
 // Emplacement : Assets/_Project/Scripts/Environnement/ZoneDoor.cs
 
@@ -45,6 +46,7 @@ public class ZoneDoor : MonoBehaviour
 
     public DoorState Etat { get; private set; } = DoorState.Verrouillee;
 
+    Collider[] collisions;
     Vector3[] positionsFermees;
     Quaternion[] rotationsFermees;
     Coroutine animation;
@@ -62,6 +64,11 @@ public class ZoneDoor : MonoBehaviour
             positionsFermees[i] = battants[i].localPosition;
             rotationsFermees[i] = battants[i].localRotation;
         }
+
+        // Collisions des battants : elles bloquent quand la porte est verrouillée, plus du tout une fois ouverte
+        var liste = new System.Collections.Generic.List<Collider>();
+        foreach (var b in battants) if (b != null) liste.AddRange(b.GetComponentsInChildren<Collider>(true));
+        collisions = liste.ToArray();
 
         if (ouverteAuDepart) PlacerBattants(1f, DoorState.Ouverte);
         else PlacerBattants(0f, DoorState.Verrouillee);
@@ -88,6 +95,7 @@ public class ZoneDoor : MonoBehaviour
     IEnumerator Ouvrir()
     {
         Etat = DoorState.Ouverture;
+        ActiverCollisions(false);   // le battant qui pivote ne pousse pas le joueur et ne le bloque plus
         ChangerVoyant(couleurOuverte);
         Jouer(sonDeverrouillage);
         yield return new WaitForSeconds(0.3f); // petit délai : on entend le « clic » avant le glissement
@@ -110,6 +118,7 @@ public class ZoneDoor : MonoBehaviour
     {
         Deplacer(ouverture);
         Etat = etat;
+        ActiverCollisions(etat == DoorState.Verrouillee);
         ChangerVoyant(etat == DoorState.Verrouillee ? couleurVerrouillee : couleurOuverte);
     }
 
@@ -123,6 +132,12 @@ public class ZoneDoor : MonoBehaviour
             battants[i].localPosition = positionsFermees[i] + d * ouverture;
             battants[i].localRotation = rotationsFermees[i] * Quaternion.Euler(r * ouverture);
         }
+    }
+
+    void ActiverCollisions(bool actives)
+    {
+        if (collisions == null) return;
+        foreach (var c in collisions) if (c != null) c.enabled = actives;
     }
 
     void ChangerVoyant(Color c)

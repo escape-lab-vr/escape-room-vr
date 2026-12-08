@@ -159,11 +159,13 @@ Tout est créé par le builder et déjà branché sur `SequenceAmbiance`. Il n'y
 |---|---|
 | Labo 1 | Le tableau blanc affiche les consignes de l'énigme 1 : trouver les fioles Rouge, Bleue et Jaune et les verser dans le grand bécher (`BecherEnigme`). |
 | Labo 2 | Tableau des consignes (mur est, face à la porte du labo 1) : « Trouver le bon ordre — Couleurs primaires / Couleurs secondaires — 1 + 5 = 4, 3 + 5 = 2, 4 = orange ». Dessous, une paillasse avec **5 socles numérotés 1 à 5** (`Socle_Fiole_1` à `_5`, de gauche à droite face au tableau). |
-| Labo 2 | **5 fioles** marquées R, B, J, V, O (daltonisme), avec un `FioleId` : Rouge, Bleue, Jaune, Verte, Orange. Dispersées : îlot central (R, J, O), paillasse sous les fenêtres (V), paillasse de l'évier (B). |
+| Labo 2 | **5 fioles** marquées R, B, J, V, O (daltonisme), avec un `FioleId` : Rouge, Bleue, Jaune, Verte, Orange. Toutes alignées au milieu de l'îlot central, dans un ordre qui n'est pas la solution. Le reste de la verrerie de l'îlot est incolore pour éviter la confusion. |
 
 **Énigme 3 :** le builder crée aussi `Enigme3_Controleur` (dans `Enigme_Socles_Fioles`) avec `OrdreFiolesEnigme` (Jolin), ses 5 anneaux et un son d'erreur 3D (`SonErreurSynth`). Si l'ordre est faux, les anneaux clignotent en rouge et on entend deux bips. **Allan** relie l'événement `onResolu` à la porte de sortie.
 
 `SocleFiole.cs` (sur chaque socle) : la fiole s'aimante (XRSocketInteractor), l'anneau du socle passe au vert et les manettes vibrent. Pour vérifier l'énigme : `SocleFiole.OrdreActuel()` renvoie les 5 identifiants du socle 1 au socle 5, `SocleFiole.OrdreEst("Rouge", "Verte", "Bleue", "Orange", "Jaune")` dit si c'est la bonne solution, et l'événement `onChangement` de chaque socle prévient quand une fiole est posée ou retirée.
+
+**Portes ZoneDoor :** une fois ouvertes, les battants n'ont plus de collision (le joueur passe sans accrocher). Le cadre en acier est avancé de 1,2 cm dans l'ouverture pour supprimer le scintillement avec le mur. **Sortie de secours :** enseigne en aluminium avec lettres rouges éclairées (comme au pavillon), plus de halo vert.
 
 Les rebords des tableaux blancs sont solides : on peut y reposer les feutres. Le babillard du labo 2 est déplacé plus au sud sur le mur est.
 

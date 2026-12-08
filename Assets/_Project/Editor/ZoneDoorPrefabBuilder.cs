@@ -52,10 +52,12 @@ public static class ZoneDoorPrefabBuilder
         src.minDistance = 1f;
         src.maxDistance = 15f;
 
-        // Cadre en acier (décor, sans collider : les murs de la greybox bloquent déjà les côtés)
-        Cube("Cadre_Haut",   root.transform, new Vector3(0f, height + 0.05f, 0f), new Vector3(width + 0.2f, 0.1f, 0.24f), cadre, false);
-        Cube("Cadre_Gauche", root.transform, new Vector3(-width / 2f - 0.05f, height / 2f, 0f), new Vector3(0.1f, height, 0.24f), cadre, false);
-        Cube("Cadre_Droit",  root.transform, new Vector3( width / 2f + 0.05f, height / 2f, 0f), new Vector3(0.1f, height, 0.24f), cadre, false);
+        // Cadre en acier (décor, sans collider : les murs de la greybox bloquent déjà les côtés).
+        // Avancé de 1,2 cm dans l'ouverture : sinon ses faces sont au même endroit que celles du mur et scintillent.
+        const float r = 0.012f;
+        Cube("Cadre_Haut",   root.transform, new Vector3(0f, height + 0.05f - r, 0f), new Vector3(width + 0.2f, 0.1f, 0.24f), cadre, false);
+        Cube("Cadre_Gauche", root.transform, new Vector3(-width / 2f - 0.05f + r, height / 2f, 0f), new Vector3(0.1f, height, 0.24f), cadre, false);
+        Cube("Cadre_Droit",  root.transform, new Vector3( width / 2f + 0.05f - r, height / 2f, 0f), new Vector3(0.1f, height, 0.24f), cadre, false);
         Cube("Seuil", root.transform, new Vector3(0f, 0.005f, 0f), new Vector3(width, 0.01f, 0.2f), metal, false);
 
         // Battants sur charnières : un pivot au bord de l'ouverture, le battant est son enfant.
