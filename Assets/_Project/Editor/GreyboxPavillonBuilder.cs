@@ -4782,7 +4782,7 @@ public static class GreyboxPavillonBuilder
         if (h != null) h.localPosition = new Vector3(0f, hauteur + 0.05f - r, 0f);
     }
 
-    // ---- Énigme du labo 1 (logique : BecherEnigme et FioleId de Jolin) : grand bécher vide et 3 fioles au centre de l'îlot A.
+    // ---- Énigme du labo 1 (logique : BecherEnigme et FioleId de Jolin) : grand bécher vide au centre de l'îlot A, 3 fioles cachées dans le labo.
     // Construits avec la verrerie du builder : visibles, posés sur le plateau, et recréés à chaque reconstruction.
     static void EnigmeFiolesLabo1(Transform lab)
     {
@@ -4798,16 +4798,17 @@ public static class GreyboxPavillonBuilder
         enigme.FindProperty("rayonDetection").floatValue = 0.5f;   // grand bécher : la fiole penchée au-dessus reste dans la zone
         enigme.ApplyModifiedPropertiesWithoutUndo();
 
-        (string id, Color c, float x)[] fioles =
+        // Fioles cachées dans le labo (positions choisies par Jolin, PR #43), en repère local du labo (LabOrigin = 12, 0, 1,2)
+        (string id, Color c, Vector3 pos)[] fioles =
         {
-            ("Jaune", new Color(0.95f, 0.85f, 0.10f), 4.75f),
-            ("Rouge", new Color(0.85f, 0.10f, 0.10f), 5.0f),
-            ("Bleue", new Color(0.15f, 0.35f, 0.90f), 5.25f),
+            ("Jaune", new Color(0.95f, 0.85f, 0.10f), new Vector3(4.023f, 0.514f, 5.388f)),
+            ("Rouge", new Color(0.85f, 0.10f, 0.10f), new Vector3(0.288f, 1.033f, 5.02f)),
+            ("Bleue", new Color(0.15f, 0.35f, 0.90f), new Vector3(11.257f, 0.949f, 4.627f)),
         };
 
         foreach (var f in fioles)
         {
-            var fiole = Verrerie("Erlenmeyer", $"Fiole_Labo1_{f.id}", g, new Vector3(f.x, 0.92f, 2.6f), Liquide("Enigme_" + f.id, f.c), true);
+            var fiole = Verrerie("Erlenmeyer", $"Fiole_Labo1_{f.id}", g, f.pos, Liquide("Enigme_" + f.id, f.c), true);
             var so = new SerializedObject(fiole.AddComponent<FioleId>());
             so.FindProperty("id").stringValue = f.id;
             so.ApplyModifiedPropertiesWithoutUndo();
