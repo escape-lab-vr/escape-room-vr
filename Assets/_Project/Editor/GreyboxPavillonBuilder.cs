@@ -9,6 +9,7 @@
 // Convention : 1 unité = 1 mètre, x vers l'est, z vers le nord, y vers le haut.
 
 using System.Collections.Generic;
+using System.Reflection;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -109,6 +110,7 @@ public static class GreyboxPavillonBuilder
         PlacePlayer(scene);
         BuildSystems(root.transform);
         BuildLighting(root.transform, scene);
+        BrancherGameManager();
         Undo.RegisterCreatedObjectUndo(root, "Greybox pavillon");
 
         AssetDatabase.SaveAssets();
@@ -1325,6 +1327,7 @@ public static class GreyboxPavillonBuilder
         Verrerie("FlaconBlanc", "Flacon_IlotB", lab, new Vector3(3.4f, 0.92f, 5.5f), null, true);
         Verrerie("Becher", "Becher_IlotB", lab, new Vector3(8.4f, 0.92f, 6.55f), Liquide("Incolore", new Color(0.85f, 0.92f, 0.95f)), true);
         Verrerie("Eprouvette", "Eprouvette_IlotB", lab, new Vector3(5.2f, 0.92f, 6.55f), null, true);
+        EnigmeFiolesLabo1(lab);
         for (int e = 0; e < 2; e++) Rotavap(lab, $"Evaporateur_{e}", new Vector3(2.75f + e * 0.8f, 0.92f, 3.2f));
         RackTubes(lab, "Portoir_Tubes_2", new Vector3(7.6f, 0.92f, 5.55f));
         // Îlot B : titrage, becs Bunsen sur les robinets de gaz, bain-marie ; îlot A : pipettes, bec Bunsen
@@ -3789,7 +3792,7 @@ public static class GreyboxPavillonBuilder
             var g = Group(sx < 0 ? "Comptoir_G" : "Comptoir_D", e, new Vector3(sx * 1.45f, 0f, -0.455f));
             Box("Caisson", g, new Vector3(0f, 0.5f, 0.02f), new Vector3(0.8f, 1.0f, 0.5f), beige);
             Box("Plinthe", g, new Vector3(0f, 0.05f, -0.215f), new Vector3(0.8f, 0.1f, 0.02f), Mat("Plinthe_Grise", new Color(0.40f, 0.38f, 0.35f), 0.3f), collider: false);
-            Box("Dessus", g, new Vector3(0f, 1.02f, -0.01f), new Vector3(0.86f, 0.04f, 0.6f), dessus, collider: false);
+            Box("Dessus", g, new Vector3(0f, 1.02f, -0.01f), new Vector3(0.86f, 0.04f, 0.6f), dessus);   // solide : on y pose les objets
             Box("Retour", g, new Vector3(-sx * 0.38f, 0.5f, -0.2f), new Vector3(0.04f, 0.9f, 0.08f), beige, collider: false);
         }
     }
@@ -4778,6 +4781,81 @@ public static class GreyboxPavillonBuilder
         if (g != null) g.localPosition = new Vector3(-largeur / 2f - 0.05f + r, hauteur / 2f, 0f);
         if (d != null) d.localPosition = new Vector3(largeur / 2f + 0.05f - r, hauteur / 2f, 0f);
         if (h != null) h.localPosition = new Vector3(0f, hauteur + 0.05f - r, 0f);
+    }
+
+    // ---- Énigme du labo 1 (logique : BecherEnigme et FioleId de Jolin) : grand bécher vide et 3 fioles au centre de l'îlot A.
+    // Construits avec la verrerie du builder : visibles, posés sur le plateau, et recréés à chaque reconstruction.
+    static void EnigmeFiolesLabo1(Transform lab)
+    {
+        var g = Group("Enigme_Fioles_Labo1", lab, Vector3.zero);
+
+        // Socle blanc sous le grand bécher, avec son étiquette (comme dans le prefab de Jolin)
+        Box("Socle_Becher", g, new Vector3(5.55f, 0.93f, 2.55f), new Vector3(0.3f, 0.02f, 0.3f), Mat("Socle_Becher", new Color(0.95f, 0.95f, 0.95f), 0.4f));
+        TexteTMP("Texte_Socle_Becher", g, "Bécher", new Vector3(5.55f, 0.942f, 2.45f), Quaternion.Euler(90f, 0f, 0f), new Vector2(0.28f, 0.08f), Color.black);
+
+        var becher = Verrerie("Becher", "Becher_Enigme", g, new Vector3(5.55f, 0.94f, 2.55f), null, true);
+        becher.transform.localScale = Vector3.one * 2f;   // grand bécher, comme dans la consigne du tableau
+        becher.AddComponent<BecherEnigme>();
+
+        (string id, Color c, float x)[] fioles =
+        {
+            ("Jaune", new Color(0.95f, 0.85f, 0.10f), 4.75f),
+            ("Rouge", new Color(0.85f, 0.10f, 0.10f), 5.0f),
+            ("Bleue", new Color(0.15f, 0.35f, 0.90f), 5.25f),
+        };
+
+        foreach (var f in fioles)
+        {
+            var fiole = Verrerie("Erlenmeyer", $"Fiole_Labo1_{f.id}", g, new Vector3(f.x, 0.92f, 2.6f), Liquide("Enigme_" + f.id, f.c), true);
+            var so = new SerializedObject(fiole.AddComponent<FioleId>());
+            so.FindProperty("id").stringValue = f.id;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    // Relie le GameManager à la greybox qu'on vient de construire : portes des énigmes, et fin des énigmes des labos.
+    // Sans ça, il faudrait tout réassigner à la main après chaque reconstruction.
+    static void BrancherGameManager()
+    {
+        var gm = Object.FindFirstObjectByType<GameManager>();
+        if (gm == null) return;
+
+        string[] portes = { "PorteA", "PorteLabo", "PorteLab2", "PorteSortie" };
+        var so = new SerializedObject(gm);
+        var puzzles = so.FindProperty("puzzles");
+
+        for (int i = 0; i < portes.Length && i < puzzles.arraySize; i++)
+        {
+            var porte = GameObject.Find(portes[i]);
+            if (porte == null) continue;
+
+            puzzles.GetArrayElementAtIndex(i).FindPropertyRelative("doorToOpen").objectReferenceValue = porte.GetComponent<ZoneDoor>();
+        }
+
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        BrancherEnigme<BecherEnigme>(gm, 2);        // fioles du labo 1 : ouvre la porte du labo 2
+        BrancherEnigme<OrdreFiolesEnigme>(gm, 3);   // ordre des fioles du labo 2 : ouvre la sortie
+        Debug.Log("Greybox : portes et énigmes reliées au GameManager.");
+    }
+
+    static void BrancherEnigme<T>(GameManager gm, int index) where T : MonoBehaviour
+    {
+        var champ = typeof(T).GetField("onResolu", BindingFlags.NonPublic | BindingFlags.Instance);
+        if (champ == null) return;
+
+        foreach (var enigme in Object.FindObjectsByType<T>(FindObjectsSortMode.None))
+        {
+            var evt = champ.GetValue(enigme) as UnityEvent;
+            if (evt == null) continue;
+
+            bool dejaRelie = false;
+            for (int k = 0; k < evt.GetPersistentEventCount(); k++)
+                if (evt.GetPersistentTarget(k) == gm) dejaRelie = true;
+
+            if (!dejaRelie) UnityEventTools.AddIntPersistentListener(evt, gm.PuzzleSolved, index);
+            EditorUtility.SetDirty(enigme);
+        }
     }
 
     // Monte le voyant d'une porte quand une plaque est posée juste au-dessus (sinon le voyant cache le texte)
