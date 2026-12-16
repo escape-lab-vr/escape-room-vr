@@ -180,11 +180,12 @@ Détails des branchements : [`docs/environnement/integration.md`](docs/environne
 
 ## Traçabilité
 
+- Réunions, décisions, jalons et suivi des tests : [**Journal du projet sur Notion**](https://brook-legend-171.notion.site/Escape-Lab-VR-Journal-du-projet-INFO-4900-4380c3dc1978819a9dc7f68987d566ee)
 - Traces de réunions : [`docs/reunions/`](docs/reunions/)
+- Historique des tests sur Meta Quest 3 : [`docs/TESTS.md`](docs/TESTS.md)
 - Plan du décor et guide d'intégration : [`docs/environnement/`](docs/environnement/)
 - Règles du jeu : [`docs/jeu/regles-du-jeu.md`](docs/jeu/regles-du-jeu.md)
 - Historique des pull requests et revues : onglet **Pull requests**
-- Tâches et jalons : onglets **Issues** et **Projects** du dépôt
 
 ## Crédits et licences
 
