@@ -150,7 +150,7 @@ Assets/Transfert_Sarata/   XR Origin du joueur et simulateur XR
 
 Détails des branchements : [`docs/environnement/integration.md`](docs/environnement/integration.md).
 
-**Schéma d'architecture et captures d'écran :** [`docs/architecture/README.md`](docs/architecture/README.md).
+**Schéma d'architecture :** [`docs/architecture/README.md`](docs/architecture/README.md).
 
 ## Choix techniques importants
 
