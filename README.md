@@ -7,6 +7,8 @@ Application de réalité virtuelle développée avec **Unity 6.3 LTS** pour le *
 
 **Présentation et compétition VR :** mardi 8 décembre 2026
 
+**🎬 Vidéo de démonstration (Meta Quest 3, 2 min 25) :** [EscapeLab_VR_demo.mp4](https://github.com/escape-lab-vr/escape-room-vr/releases/download/v1.0/EscapeLab_VR_demo.mp4) · **📦 Build final :** [release v1.0](https://github.com/escape-lab-vr/escape-room-vr/releases/tag/v1.0) (APK + vidéo)
+
 ---
 
 ## Membres et responsabilités
@@ -106,7 +108,7 @@ Les règles affichées dans le jeu sont dans [`docs/jeu/regles-du-jeu.md`](docs/
    - ou **Build**, puis installer l'APK avec **SideQuest** (*Install APK from folder*) ou `adb install -r escape-lab-vr.apk`.
 5. Dans le casque : **Bibliothèque d'applications → Sources inconnues → escape-room-vr**.
 
-L'APK de la version finale est joint à la **release** du dépôt (onglet *Releases*).
+L'APK de la version finale (`EscapeLab_v1.0.apk`) est joint à la [**release v1.0**](https://github.com/escape-lab-vr/escape-room-vr/releases/tag/v1.0), avec la vidéo de démonstration.
 
 ## Architecture
 
@@ -163,6 +165,7 @@ Détails des branchements : [`docs/environnement/integration.md`](docs/environne
 ## Tests
 
 - Tests au casque en équipe : 4 séances, la dernière le 7 décembre 2026 sur la version finale.
+- Historique détaillé de chaque test (points à améliorer, points positifs, évolution du confort) : [`docs/TESTS.md`](docs/TESTS.md).
 - Points vérifiés : temps de chaque salle, ouverture de chaque porte, objets posés sur les comptoirs, fioles et socles, retours sonores et vibrations, victoire et Game Over.
 - Les bogues trouvés ont été corrigés par pull request (par exemple : fioles qui traversaient les comptoirs, bécher invisible, porte du labo 2 qui ne s'ouvrait pas).
 
