@@ -5,7 +5,7 @@ Application de réalité virtuelle développée avec **Unity 6.3 LTS** pour le *
 
 > 📌 Avant de contribuer, lisez le [guide Git de l'équipe](CONTRIBUTING.md).
 
-**Remise :** vendredi 4 décembre 2026 · **Présentation :** mardi 8 décembre 2026
+**Présentation et compétition VR :** mardi 8 décembre 2026
 
 ---
 
@@ -13,43 +13,57 @@ Application de réalité virtuelle développée avec **Unity 6.3 LTS** pour le *
 
 | Rôle | Membre | Responsabilités principales |
 |---|---|---|
-| Gestion de projet et intégration | Allan | Organisation, dépôt GitHub, réunions, intégration des parties, GameManager |
-| Interactions VR | Jolin | Énigmes et interactions avec les objets |
-| Locomotion, ergonomie et interface | Sarata | Déplacement, minuteur, menu, rappel des objectifs |
-| Environnement et systèmes | Brunel | Pavillon, laboratoire, portes, ambiance et sons |
-| Tests, build et performance | Oumar | Builds sur le casque, tests, performance |
+| Gestion de projet et intégration | Allan Rakotozafy Jameson | Organisation, dépôt GitHub, réunions, intégration dans `MainScene`, GameManager, minuteur par salle |
+| Interactions VR | Jolin Guérette | Énigmes : cartes d'accès, bécher et fioles du labo 1, ordre des fioles du labo 2 |
+| Locomotion, ergonomie et interface | Sarata Ibrahim Traoré | Déplacement, rotation, minuteur, menus (nouvelle partie, pause), rappel des objectifs |
+| Environnement et systèmes | Bertrand Brunel Remesha | Pavillon généré par script, laboratoires, portes, ambiance, sons, gaz, lumière |
+| Tests, build et performance | Oumar Leyti Ndiaye | Builds sur le casque, tests au casque, performance |
 
 ## Objectif
 
-Le joueur doit s'échapper d'un bâtiment de laboratoire envahi par un gaz, en résolvant des énigmes de difficulté progressive avant la fin du temps imparti.
+Le joueur doit s'échapper d'un pavillon universitaire envahi par un gaz toxique, en résolvant des énigmes de difficulté progressive avant la fin du temps de chaque salle.
 
-## Scénario d'utilisation
+## Scénario
 
-Le joueur se rend au laboratoire du bâtiment pour faire des expériences. Soudain, une expérience tourne mal : une explosion libère un gaz qui se répand progressivement dans le bâtiment. **Sa mission : s'échapper en résolvant des énigmes dans le temps imparti.**
+Le joueur arrive au pavillon pour faire des expériences au laboratoire. À son entrée dans le labo 1, une expérience tourne mal : une explosion libère un gaz qui se répand dans le bâtiment. **Sa mission : sortir du bâtiment avant la fin du temps, en résolvant les énigmes de chaque salle.**
 
-| Salle | Lieu | Minuteur | Objectif |
+| Salle | Temps | Énigme | Ce qui s'ouvre |
 |---|---|---|---|
-| 1 | Accueil du bâtiment | 1 minute, propre à cette salle | Débloquer la porte qui mène au laboratoire |
-| 2 | Laboratoire | Environ 9 minutes, partagé avec la salle 3 | Trouver les indices pour débloquer la porte vers la salle 3 |
-| 3 | Labo 2 (accès par `PorteLab2`) | Même minuteur que la salle 2 | Dernière énigme, puis sortie de secours (`PorteSortie`) vers le point de rassemblement dehors |
+| Hall d'entrée | 3 min | Trouver la bonne **carte d'accès** et la passer sur le lecteur | Porte A, puis porte du labo 1 (carte du labo) |
+| Labo 1 (A-111) | 3 min 30, à partir de l'entrée dans le labo | Retrouver les **3 fioles cachées** dans le labo et verser les bonnes dans le **grand bécher** | `PorteLab2` vers le labo 2 |
+| Labo 2 | 3 min 30, à partir de l'ouverture de `PorteLab2` | Poser les **5 fioles** sur les socles dans le **bon ordre**, d'après le tableau des consignes | `PorteSortie`, la sortie de secours |
+| Dehors | — | Rejoindre le **point de rassemblement** | Victoire |
 
-- **Victoire :** le joueur sort du bâtiment et atteint le point de rassemblement avant la fin du temps.
-- **Game Over :** le temps est écoulé.
+- **Victoire :** le joueur atteint le point de rassemblement. Les pompiers et l'ambulance arrivent, le minuteur s'arrête et le temps final s'affiche.
+- **Game Over :** le temps d'une salle est écoulé. Un voile blanc de décontamination recouvre la vue, puis le menu propose une nouvelle partie.
+- **Erreur dans le labo 2 :** si l'ordre des fioles est faux, les anneaux des socles clignotent en rouge avec un son d'erreur, et le joueur recommence.
 
-Le détail des énigmes est en cours de rédaction (document « Scénario et énigmes »). Les règles affichées dans le jeu sont dans [`docs/jeu/regles-du-jeu.md`](docs/jeu/regles-du-jeu.md), et le plan du décor dans [`docs/environnement/plan-laboratoire.md`](docs/environnement/plan-laboratoire.md).
+Les règles affichées dans le jeu sont dans [`docs/jeu/regles-du-jeu.md`](docs/jeu/regles-du-jeu.md), et le plan du décor dans [`docs/environnement/plan-laboratoire.md`](docs/environnement/plan-laboratoire.md).
 
 ## Fonctionnalités
 
-| Fonctionnalité | État | Détails |
-|---|---|---|
-| Environnement immersif | ✅ En place | Pavillon à l'échelle réelle (entrée, hall, corridor, Labo 1, Labo 2, extérieur), généré par un script d'éditeur ; explosion et gaz qui envahit le bâtiment |
-| Locomotion | ✅ En place | Déplacement continu, rotation et téléportation (XR Interaction Toolkit) ; saut limité à 45 cm |
-| Interactions VR | 🟡 En cours | Objets du décor (tiroirs, liquides à verser, ordinateur, extincteur…) ; énigmes en cours de réalisation |
-| Retours utilisateur | 🟡 En cours | Sons, voyants et lumière verte des portes, vibrations des manettes, alarme, toux du joueur ; retours des énigmes à ajouter |
-| Interface immersive | 🟡 En cours | Minuteur, menu « Nouvelle partie », rappel des objectifs |
-| Gestion des états | ✅ En place | GameManager : démarrage, progression, fin proche, victoire, Game Over, nouvelle partie |
-| Temps et score | 🟡 En cours | Compte à rebours ; affichage du temps final à la victoire |
-| Fonctionnalité avancée | ✅ En place | **Audio spatial 3D** (alarme, sifflement du gaz, hotte, explosion, sirène des pompiers) et **retour haptique** (vibrations des manettes) |
+| Fonctionnalité | Détails |
+|---|---|
+| Environnement immersif | Pavillon à l'échelle réelle (entrée, hall sur 3 niveaux, corridor, labo 1, labo 2, extérieur), généré par un script d'éditeur ; lumière calculée (baked) ; explosion et gaz qui s'épaissit avec le temps |
+| Locomotion | Déplacement continu, rotation et téléportation (XR Interaction Toolkit) ; saut limité à 45 cm ; sécurité anti-chute |
+| Interactions VR | Saisie d'objets, liquides qu'on verse d'un récipient à l'autre, socles qui aimantent les fioles, tiroirs et armoires, ordinateur, extincteur, robinet |
+| Énigmes | 4 étapes : carte de la porte A, carte du labo, fioles à verser dans le bécher, ordre des fioles sur les socles |
+| Retours utilisateur | Sons des portes et des énigmes, voyants rouge puis vert au-dessus des portes, vibrations des manettes, alarme, toux du joueur quand le gaz est épais |
+| Interface immersive | Minuteur et nom de la salle, annonce du temps à chaque nouvelle salle, panneau des règles, rappel des objectifs, menus nouvelle partie et pause |
+| Gestion des états | GameManager : démarrage, temps par salle, progression des énigmes, fin proche, victoire, Game Over, nouvelle partie |
+| Temps et score | Un compte à rebours par salle ; temps final affiché à la victoire |
+| Fonctionnalités avancées | **Audio spatial 3D** (alarme, gaz, hotte, explosion, sirène des pompiers, sons d'erreur des énigmes) et **retour haptique** (vibrations des manettes à l'explosion, aux portes et aux énigmes) |
+
+## Commandes (manettes du Meta Quest 3)
+
+| Action | Commande |
+|---|---|
+| Avancer | Joystick gauche |
+| Tourner, se téléporter | Joystick droit |
+| Attraper un objet | Bouton de prise (grip) |
+| Utiliser un objet, appuyer sur un bouton | Gâchette |
+| Verser un liquide | Attraper la fiole et la pencher au-dessus du récipient |
+| Sauter | Bouton A |
 
 ## Configuration technique
 
@@ -68,7 +82,7 @@ Le détail des énigmes est en cours de rédaction (document « Scénario et én
 ## Ouvrir le projet
 
 1. Installer **Unity Hub**, puis **Unity 6000.3.28f1** avec le module **Android Build Support** (OpenJDK, Android SDK et NDK inclus).
-2. Installer **Git** et **Git LFS** (les textures et les sons sont stockés avec Git LFS).
+2. Installer **Git** et **Git LFS** (textures, sons et lumière calculée sont stockés avec Git LFS).
 3. Cloner le dépôt :
    ```bash
    git clone https://github.com/escape-lab-vr/escape-room-vr.git
@@ -76,68 +90,88 @@ Le détail des énigmes est en cours de rédaction (document « Scénario et én
    git lfs pull
    ```
 4. Dans Unity Hub : **Add** → **Add project from disk** → choisir le dossier cloné.
-5. Pour voir le décor dans une scène de test : menu **Escape Lab → Construire la greybox du pavillon**.
+5. Ouvrir `Assets/_Project/Scenes/MainScene` et lancer **Play**. Sans casque, le **XR Interaction Simulator** permet de tester au clavier et à la souris.
 
-## Build sur le Quest 3
+**Après une modification du décor** (réservé à l'intégration) : menu **Escape Lab → Construire la greybox du pavillon**, Ctrl+S, puis **Escape Lab → Calculer la lumière**, Ctrl+S. Le builder reconstruit aussi les énigmes et les relie au GameManager.
+
+## Build et installation sur le Quest 3
 
 **Prérequis :** casque en **mode développeur** (application Meta Horizon, compte membre d'une organisation Meta développeur), câble **USB-C de données**, débogage USB autorisé dans le casque.
 
 1. **File → Build Profiles** : vérifier que **Android** est la plateforme active.
-2. **Scene List** : `MainScene` doit être la seule scène cochée. Pour tester une scène de test, la changer **en local seulement**, sans la committer.
+2. **Scene List** : `MainScene` doit être la seule scène cochée.
 3. **Run Device** : cliquer sur **Refresh** et choisir le Quest 3.
 4. Lancer :
    - **Build And Run** : Unity crée l'APK, l'installe et le lance sur le casque ;
-   - ou **Build**, puis installer l'APK avec **SideQuest** (*Install APK from folder*).
+   - ou **Build**, puis installer l'APK avec **SideQuest** (*Install APK from folder*) ou `adb install -r escape-lab-vr.apk`.
 5. Dans le casque : **Bibliothèque d'applications → Sources inconnues → escape-room-vr**.
+
+L'APK de la version finale est joint à la **release** du dépôt (onglet *Releases*).
 
 ## Architecture
 
 ```
 Assets/_Project/
-├── Editor/            Script de génération du pavillon (menu « Escape Lab »)
+├── Editor/            Génération du pavillon, des portes et de l'éclairage (menu « Escape Lab »)
 ├── Scripts/
-│   ├── GameManager.cs         Déroulement de la partie
-│   ├── MinuteurJeu.cs         Compte à rebours
-│   ├── MenuJeu.cs             Nouvelle partie
-│   ├── RappelObjectifs.cs     Rappel périodique des objectifs
-│   └── Environnement/         Portes, ambiance, alarme, explosion, gaz, vibrations, objets du labo
-├── Prefabs/           ZoneDoor_Double, ZoneDoor_Simple
-├── Scenes/            MainScene (scène du build) + Test/Test_<Nom> (une par membre)
-├── Materials/, Art/, Audio/
+│   ├── GameManager.cs         Déroulement de la partie et temps par salle
+│   ├── MinuteurJeu.cs         Compte à rebours et annonce de la salle
+│   ├── MenuJeu.cs, MenuPause.cs, RappelObjectifs.cs, RotationJoueur.cs
+│   ├── PlacementDepart.cs, VoyantsPortes.cs, ObjetsSansChute.cs
+│   ├── Enigmes/               Cartes d'accès, bécher et fioles, ordre des fioles
+│   └── Environnement/         Portes, ambiance, alarme, explosion, gaz, liquides, socles, vibrations, objets du labo
+├── Prefabs/           ZoneDoor_Double, ZoneDoor_Simple, Enigmes/
+├── Scenes/            MainScene (scène du build, avec sa lumière calculée) + Test/Test_<Nom> (une par membre)
+├── Materials/, Art/Textures/, Audio/
 └── Settings/
+Assets/Transfert_Sarata/   XR Origin du joueur et simulateur XR
 ```
 
-**Fonctionnement de la partie :** chaque partie se signale au **GameManager**, qui décide de la suite.
+**Fonctionnement de la partie :** chaque partie se signale au **GameManager**, qui décide de la suite. Les énigmes, les portes et le minuteur ne se connaissent pas entre eux.
 
 | Événement | Source | Réaction du GameManager |
 |---|---|---|
-| Entrée dans le labo | `SequenceAmbiance.OnConfinement` | Démarre le minuteur |
+| Début de la partie | `GameManager.Start` | Lance le temps du hall (3 min) |
+| Entrée dans le labo 1 | `SequenceAmbiance.OnConfinement` | Explosion, gaz, temps du labo 1 (3 min 30) |
 | Énigme réussie | Énigme → `GameManager.PuzzleSolved(numéro)` | Ouvre la porte associée (`ZoneDoor.Open()`) |
-| Dernière minute | `MinuteurJeu.TempsRestant` | `AlarmeController.FinProche()` |
+| Ouverture de `PorteLab2` | `ZoneDoor` | Temps du labo 2 (3 min 30) |
+| Dernière minute | `MinuteurJeu` | `AlarmeController.FinProche()` |
 | Point de rassemblement atteint | `SequenceAmbiance.OnEvacuationReussie` | Victoire : arrête le minuteur, affiche le temps |
-| Temps écoulé | `MinuteurJeu.OnTempsEcoule` | Game Over : `SequenceAmbiance.Decontamination()` |
+| Temps d'une salle écoulé | `MinuteurJeu` | Game Over : décontamination, menu de fin |
 
-Détails des branchements : [`docs/environnement/integration.md`](docs/environnement/integration.md). Schéma : [`docs/architecture/`](docs/architecture/) *(à compléter)*.
+| Numéro | Énigme | Script (Jolin) | Porte ouverte |
+|---|---|---|---|
+| 0 | Carte de la porte A | `CardReader`, `Keycard` | `PorteA` |
+| 1 | Carte du labo | `CardReader`, `Keycard` | `PorteLabo` |
+| 2 | Fioles versées dans le bécher | `BecherEnigme`, `FioleId` | `PorteLab2` |
+| 3 | Ordre des fioles sur les socles | `OrdreFiolesEnigme`, `SocleFiole` | `PorteSortie` |
+
+Détails des branchements : [`docs/environnement/integration.md`](docs/environnement/integration.md).
 
 ## Choix techniques importants
 
 - **Unity 6.3 LTS et OpenXR** : version LTS stable, compatible avec le Quest 3 ; OpenXR plutôt qu'un SDK propriétaire.
-- **XR Interaction Toolkit** : composants standards pour la téléportation et la saisie d'objets.
+- **XR Interaction Toolkit** : composants standards pour la téléportation, la saisie d'objets et les socles.
 - **Échelle réelle** : 1 unité Unity = 1 mètre, indispensable en VR.
-- **Décor généré par script** : le pavillon est reconstruit à l'identique dans chaque scène de test, ce qui évite les conflits sur les scènes.
+- **Décor généré par script** : le pavillon est reconstruit à l'identique dans chaque scène, ce qui évite les conflits sur les scènes ; le builder recrée aussi les énigmes et les relie au GameManager.
+- **Lumière calculée (baked)** : l'éclairage est précalculé pour garder une bonne fluidité sur le Quest 3.
+- **Collision continue** sur les objets attrapables : ils se posent sur les tables et les comptoirs même lâchés vite.
 - **Une scène de test par membre** : chacun travaille dans `Test_<Nom>` ; seule l'intégration touche `MainScene`.
 - **GameManager central** : les énigmes, les portes et le minuteur ne se connaissent pas entre eux, ce qui limite les dépendances.
 - **Git** : une branche par tâche, pull requests vers `main` protégée, Git LFS pour les fichiers lourds, fusion des scènes Unity avec UnityYAMLMerge.
 
+## Tests
+
+- Tests au casque en équipe : 4 séances, la dernière le 7 décembre 2026 sur la version finale.
+- Points vérifiés : temps de chaque salle, ouverture de chaque porte, objets posés sur les comptoirs, fioles et socles, retours sonores et vibrations, victoire et Game Over.
+- Les bogues trouvés ont été corrigés par pull request (par exemple : fioles qui traversaient les comptoirs, bécher invisible, porte du labo 2 qui ne s'ouvrait pas).
+
 ## Limitations connues
 
-*À mettre à jour avant la remise.*
-
-- `MainScene` n'est pas encore assemblée : le jeu complet se teste pour l'instant dans les scènes de test.
-- La dernière énigme du Labo 2 n'est pas encore définie.
-- Le GameManager ne gère qu'un seul minuteur : le minuteur d'une minute du hall reste à intégrer.
-- Le brouillard du gaz n'apparaît dans le build que si le pavillon est construit dans `MainScene` (menu Escape Lab).
-- Avertissements Unity sans conséquence : Burst bloqué par Windows (Smart App Control), réimport de `OpenXRPackageSettings.asset`.
+- Le gaz et la lumière ne sont corrects dans le build que si le pavillon a été reconstruit dans `MainScene` (menu Escape Lab), puis la lumière recalculée.
+- Après une reconstruction du pavillon, la scène doit être recommittée : la scène est lourde (environ 800 000 lignes), ce qui rend ses fusions lentes.
+- Les prefabs `Enigme2_Becher` et `Enigme_Fiole_*` ne sont plus utilisés dans `MainScene` : le bécher et les fioles du labo 1 sont construits par le builder.
+- Avertissements Unity sans conséquence : Burst bloqué par Windows (Smart App Control), réimport de `OpenXRPackageSettings.asset`, `ZoneDoor.animation` qui masque un membre hérité.
 
 ## Traçabilité
 
@@ -153,11 +187,14 @@ Détails des branchements : [`docs/environnement/integration.md`](docs/environne
 |---|---|---|
 | Modèle VR (VR Template), XR Interaction Toolkit et ses exemples | Unity Technologies | Unity Companion License |
 | Polices TextMesh Pro (Liberation Sans) | Unity / Liberation Fonts | SIL Open Font License |
-| *À compléter : modèles, textures, sons externes* | *—* | *—* |
+| Toux du joueur (`Toux_1` à `Toux_3`) | Pixabay, freesound_community, sons n° 46034 et 103754 | Licence Pixabay |
+| Voix des annonces de confinement et d'évacuation | Piper TTS, voix française « siwis » | CC BY 4.0 |
+| Textures du décor, autres sons (alarme, portes, gaz, explosion, sirènes…) | Générés par code par l'équipe | — |
 
 ## Utilisation de l'IA générative
 
-| Date | Outil | Objectif | Vérification ou adaptation |
-|---|---|---|---|
-| Nov. 2026 | Claude (Anthropic) | GameManager et ajouts au minuteur (Allan) | Relu et testé par Allan dans `Test_Allan` ; relu par Brunel (PR #10) |
-| *À compléter* | *—* | *—* | *—* |
+- **Allan :** Claude (Anthropic) m'a aidé à corriger le GameManager et les scripts d'intégration (voyants des portes, placement du joueur), à corriger le builder pendant l'intégration. Tout a été relu, testé dans l'éditeur et au casque, et revu en pull request.
+- **Brunel :** Claude (Anthropic) m'a aidé à écrire, corriger et améliorer le code de l'environnement et des systèmes.
+- **Jolin :** J'ai utilisé Claude pour la compréhension de Unity et les scripts C#.
+- **Sarata :** J’ai utilisé Chatgpt pour m’aider à configurer les déplacements en VR dans Unity, notamment la marche au joystick, la téléportation et la rotation par à-coups, ainsi qu’à résoudre les problèmes rencontrés pendant les essais. Je l’ai aussi utilisé pour améliorer la lisibilité du minuteur et mieux comprendre la logique des scripts MinuteurJeu.cs, MenuPause.cs , qui interviennent dans le compte à rebours, le menu pause et les écrans de fin de partie.
+- **Oumar :** Claude  m'a aidé à diagnostiquer deux problèmes : le joueur qui s'enfonçait dans le sol sur le casque (cause : XR Simulator actif, confirmée par mes tests) et les conflits Git qui bloquaient la mise à jour de ma branche.Il m'a aussi guidé pour configurer le build Android de Unity pour le Quest 3 (IL2CPP, ARM64, OpenXR, liste des scènes) et pour activer l'affichage d'OVR Metrics Tool dans le casque.
