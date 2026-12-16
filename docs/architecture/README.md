@@ -114,12 +114,3 @@ Assets/_Project/
 └── Materials/, Art/Textures/, Audio/
 Assets/Transfert_Sarata/   XR Origin du joueur et simulateur XR
 ```
-
-## Captures d'écran (Meta Quest 3)
-
-| | |
-|---|---|
-| ![Hall d'entrée](../captures/01_hall.jpg) Hall d'entrée, chrono de 3:00 | ![Carte sur le lecteur](../captures/02_carte_lecteur.jpg) Carte A posée sur le lecteur |
-| ![Labo 1](../captures/03_labo1.jpg) Entrée au labo 1 : annonce « il te reste 3 min 30 s » | ![Fiole cachée](../captures/04_fiole_becher.jpg) Une fiole cachée dans le labo 1 |
-| ![Verser une fiole](../captures/05_verser_fiole.jpg) Verser une fiole dans le grand bécher | ![Labo 2](../captures/06_labo2_socles.jpg) Labo 2 : les fioles sur les socles, d'après le tableau |
-| ![Victoire](../captures/08_victoire.jpg) Victoire au point de rassemblement | |
