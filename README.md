@@ -114,16 +114,16 @@ L'APK de la version finale (`EscapeLab_v1.0.apk`) est joint à la [**release v1.
 
 ```
 Assets/_Project/
-├── Editor/            Génération du pavillon, des portes et de l'éclairage (menu « Escape Lab »)
+├── Editor/            Génération du pavillon (menu « Escape Lab »)
 ├── Scripts/
 │   ├── GameManager.cs         Déroulement de la partie et temps par salle
 │   ├── MinuteurJeu.cs         Compte à rebours et annonce de la salle
 │   ├── MenuJeu.cs, MenuPause.cs, RappelObjectifs.cs, RotationJoueur.cs
 │   ├── PlacementDepart.cs, VoyantsPortes.cs, ObjetsSansChute.cs
 │   ├── Enigmes/               Cartes d'accès, bécher et fioles, ordre des fioles
-│   └── Environnement/         Portes, ambiance, alarme, explosion, gaz, liquides, socles, vibrations, objets du labo
+│   └── Environnement/         Portes, ambiance, gaz, liquides, socles, sons…
 ├── Prefabs/           ZoneDoor_Double, ZoneDoor_Simple, Enigmes/
-├── Scenes/            MainScene (scène du build, avec sa lumière calculée) + Test/Test_<Nom> (une par membre)
+├── Scenes/            MainScene (build) + Test/Test_<Nom> (une par membre)
 ├── Materials/, Art/Textures/, Audio/
 └── Settings/
 Assets/Transfert_Sarata/   XR Origin du joueur et simulateur XR
@@ -149,6 +149,8 @@ Assets/Transfert_Sarata/   XR Origin du joueur et simulateur XR
 | 3 | Ordre des fioles sur les socles | `OrdreFiolesEnigme`, `SocleFiole` | `PorteSortie` |
 
 Détails des branchements : [`docs/environnement/integration.md`](docs/environnement/integration.md).
+
+**Schéma d'architecture et captures d'écran :** [`docs/architecture/README.md`](docs/architecture/README.md).
 
 ## Choix techniques importants
 
